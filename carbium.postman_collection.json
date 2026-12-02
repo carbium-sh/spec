@@ -2951,6 +2951,26 @@
        }
       },
       {
+       "name": "GET /v1/usage/quote",
+       "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+         "raw": "{{accountUrl}}/v1/usage/quote",
+         "host": [
+          "{{accountUrl}}"
+         ],
+         "path": [
+          "v1",
+          "usage",
+          "quote"
+         ],
+         "variable": []
+        },
+        "description": "Request: none; the same ?from=, ?to= and ?key_id= as GET /v1/usage. Answers: {hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, credits_charged, p50_ms, p99_ms}]}: one line per kind of quote, swap and prices call over the range; upstream tells a quote with USD values (cquote_usd), a gasless swap (swap_gasless) or the older GET quote address (cq1) apart, and \"\" is a call stopped before it reached a route. failed is answered but not ok, refused is stopped at the door, never both. Refusals are counted on a method's \"\" line; refused is null on a line where none is counted. p50_ms and p99_ms are milliseconds over answered calls, null when there are none. unknown lists the hours not counted yet (this hour among them); a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s."
+       }
+      },
+      {
        "name": "GET /v1/account",
        "request": {
         "method": "GET",

@@ -7,7 +7,7 @@
   "license": {
    "name": "MIT"
   },
-  "x-sdk-commit": "3dbf56ccb0119f2134b799a622003eb81672168f"
+  "x-sdk-commit": "9b726c12613791594e8ebac0d6b7d5de8e7de50a"
  },
  "servers": [
   {
@@ -3605,6 +3605,20 @@
        "null"
       ]
      }
+    },
+    {
+     "name": "fee_payer",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Base58"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
     }
    ],
    "result": {
@@ -6861,6 +6875,80 @@
         "type": "null"
        }
       ]
+     },
+     "fee": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "preBalances": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "postBalances": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "preTokenBalances": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/TokenBalance"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "postTokenBalances": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/TokenBalance"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "loadedAddresses": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LoadedAddresses"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "loadedAccountsDataSize": {
+      "type": [
+       "number",
+       "null"
+      ]
      }
     },
     "required": [
@@ -6984,6 +7072,15 @@
        "reroutedOut",
        "floor"
       ]
+     },
+     "feePayer": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "gaslessAdvanceLamports": {
+      "type": "string"
+     },
+     "gaslessReimburseLamports": {
+      "type": "string"
      }
     },
     "required": [
@@ -7011,6 +7108,16 @@
       "type": [
        "number",
        "null"
+      ]
+     },
+     "fee_payer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Base58"
+       },
+       {
+        "type": "null"
+       }
       ]
      }
     },
