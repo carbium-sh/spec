@@ -7,7 +7,7 @@
   "license": {
    "name": "MIT"
   },
-  "x-sdk-commit": "9b726c12613791594e8ebac0d6b7d5de8e7de50a"
+  "x-sdk-commit": "7f992472d8a4424e6852237f5660ffced99cb6cf"
  },
  "servers": [
   {
@@ -3235,6 +3235,31 @@
      "schema": {
       "$ref": "#/components/schemas/Base58"
      }
+    },
+    {
+     "name": "user_pubkey",
+     "required": false,
+     "schema": {
+      "$ref": "#/components/schemas/Base58"
+     }
+    },
+    {
+     "name": "usd",
+     "required": false,
+     "schema": {
+      "type": "boolean"
+     }
+    },
+    {
+     "name": "xmm",
+     "required": false,
+     "schema": {
+      "type": "number",
+      "enum": [
+       0,
+       1
+      ]
+     }
     }
    ],
    "result": {
@@ -6194,6 +6219,29 @@
        "mint"
       ]
      },
+     "feeSkipped": {
+      "type": "string",
+      "enum": [
+       "waived",
+       "no_sol"
+      ]
+     },
+     "srcAmountUsd": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "dstAmountUsd": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "usdUnavailable": {
+      "type": "boolean",
+      "const": true
+     },
      "integratorFee": {
       "type": "object",
       "properties": {
@@ -6364,6 +6412,19 @@
      },
      "integrator_fee_account": {
       "$ref": "#/components/schemas/Base58"
+     },
+     "user_pubkey": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "usd": {
+      "type": "boolean"
+     },
+     "xmm": {
+      "type": "number",
+      "enum": [
+       0,
+       1
+      ]
      }
     },
     "required": [
@@ -7046,6 +7107,13 @@
      "swapTag": {
       "type": "number",
       "const": 1
+     },
+     "feeSkipped": {
+      "type": "string",
+      "enum": [
+       "waived",
+       "no_sol"
+      ]
      },
      "routeRerouted": {
       "type": "object",
