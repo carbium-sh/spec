@@ -1458,7 +1458,8 @@
      }
     },
     "required": [
-     "email"
+     "email",
+     "pow"
     ]
    },
    "signup.PinStartResp": {
@@ -4689,13 +4690,13 @@
   "/v1/signup/challenge": {
    "get": {
     "operationId": "get_v1_signup_challenge",
-    "summary": "{challenge, difficulty}: a proof-of-work puzzle, asked for by a first sign-in",
+    "summary": "{challenge, difficulty}: a one-use proof-of-work puzzle; every POST /v1/login/pin takes a solved one, and so does a first wallet sign-in",
     "description": "Request: none.",
     "security": [],
     "x-scope": null,
     "responses": {
      "200": {
-      "description": "{challenge, difficulty}: a proof-of-work puzzle, asked for by a first sign-in",
+      "description": "{challenge, difficulty}: a one-use proof-of-work puzzle; every POST /v1/login/pin takes a solved one, and so does a first wallet sign-in",
       "content": {
        "application/json": {
         "schema": {
@@ -4831,13 +4832,13 @@
   "/v1/login/pin": {
    "post": {
     "operationId": "post_v1_login_pin",
-    "summary": "{pin_token}: a six-digit code is mailed. 400 without a valid pow; a new address may get 429 (too many new accounts from its network today) or 403",
-    "description": "Request: {email, pow}: pow from GET /v1/signup/challenge, for every address.",
+    "summary": "{pin_token}: a six-digit code is mailed. 400 without a valid pow or the current terms_version; 429 after too many sign-in calls from one IP address; a new address may also get 403 (its network is refused), 429 (too many new accounts from its IP address in 24 hours) or 409 (another request opened the same address first)",
+    "description": "Request: {email, pow, terms_version}: pow from a new GET /v1/signup/challenge on every request, for every address; terms_version from GET /v1/terms.",
     "security": [],
     "x-scope": null,
     "responses": {
      "200": {
-      "description": "{pin_token}: a six-digit code is mailed. 400 without a valid pow; a new address may get 429 (too many new accounts from its network today) or 403",
+      "description": "{pin_token}: a six-digit code is mailed. 400 without a valid pow or the current terms_version; 429 after too many sign-in calls from one IP address; a new address may also get 403 (its network is refused), 429 (too many new accounts from its IP address in 24 hours) or 409 (another request opened the same address first)",
       "content": {
        "application/json": {
         "schema": {
@@ -4848,6 +4849,12 @@
      },
      "400": {
       "$ref": "#/components/responses/BadRequest"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
      },
      "422": {
       "$ref": "#/components/responses/Unreadable"
