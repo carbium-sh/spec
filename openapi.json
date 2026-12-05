@@ -1459,7 +1459,8 @@
     },
     "required": [
      "email",
-     "pow"
+     "pow",
+     "terms_version"
     ]
    },
    "signup.PinStartResp": {
