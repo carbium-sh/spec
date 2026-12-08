@@ -3043,7 +3043,7 @@
          ],
          "variable": []
         },
-        "description": "Request: none. Answers: your payments, newest first, 1,000 at most: id, amount_minor, currency, status, method, tier or module and plan, months, credits_granted, reference, paid_at."
+        "description": "Request: none. Answers: your payments, newest first, 1,000 at most: id, amount_minor, currency, status, method, tier or module and plan, months, credits (true for a credits block, which has no months), credits_granted, reference, paid_at."
        }
       },
       {
@@ -3782,6 +3782,40 @@
        }
       },
       {
+       "name": "POST /v1/billing/crypto-intent",
+       "request": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
+        "url": {
+         "raw": "{{accountUrl}}/v1/billing/crypto-intent",
+         "host": [
+          "{{accountUrl}}"
+         ],
+         "path": [
+          "v1",
+          "billing",
+          "crypto-intent"
+         ],
+         "variable": []
+        },
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"credits\": \"dev\",\n  \"blocks\": 2,\n  \"payer\": \"<your wallet>\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
+        },
+        "description": "Request: {credits, blocks, mint, payer}: credits is your running paid plan's name, blocks 1, 2 or 5 (1 when left out), mint the USDC or USDT mint (USDC when left out), payer the wallet that will sign. A key sends only these; a session can also send {tier} or {module, plan} with months, to buy a plan. Answers: one on-chain payment to make: recipient, amount, reference, expiry, and a ready transaction (tx) when payer is given. From a key any other body is 403 \"an account API key buys credits only: plans and modules are bought in the dashboard\", and over 10 of these in 10 minutes 429 \"too many payment intents\"."
+       }
+      },
+      {
        "name": "POST /v1/account/api-keys",
        "request": {
         "method": "POST",
@@ -3984,27 +4018,7 @@
          ],
          "variable": []
         },
-        "description": "Request: {tier} for a plan, or {module, plan} for a module plan; recurring for a card subscription. Answers: {url, session_id, amount_minor, currency, recurring, term}: the card checkout page to open. Needs a dashboard session: an account API key is refused."
-       }
-      },
-      {
-       "name": "POST /v1/billing/crypto-intent",
-       "request": {
-        "method": "POST",
-        "header": [],
-        "url": {
-         "raw": "{{accountUrl}}/v1/billing/crypto-intent",
-         "host": [
-          "{{accountUrl}}"
-         ],
-         "path": [
-          "v1",
-          "billing",
-          "crypto-intent"
-         ],
-         "variable": []
-        },
-        "description": "Request: {tier} or {module, plan}; months, mint (USDC or USDT) and the paying wallet as payer. Answers: one on-chain payment to make: recipient, amount, reference, expiry, and a ready transaction when payer is given. Needs a dashboard session: an account API key is refused."
+        "description": "Request: {tier} for a plan, {module, plan} for a module plan, or {credits: tier, blocks} for credits on your running plan (1, 2 or 5 times its monthly credits at as many times its price, the plan and its term unchanged); recurring for a card subscription. Answers: {url, session_id, amount_minor, currency, recurring, term or credits}: the card checkout page to open. Needs a dashboard session: an account API key is refused."
        }
       },
       {

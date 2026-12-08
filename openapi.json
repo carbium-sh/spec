@@ -3,7 +3,7 @@
  "info": {
   "title": "carbium account API",
   "version": "1",
-  "description": "Run a carbium account by API. With an account API key (c_acct_...): service keys and their policies, webhooks, usage and telemetry; a key cannot buy, upgrade or cancel anything. With a session (a wallet signature or an e-mailed code): the same, and buying, renewing and closing the account. Docs: /docs/account-api-keys"
+  "description": "Run a carbium account by API. With an account API key (c_acct_...): service keys and their policies, webhooks, usage and telemetry; a key cannot buy a plan, upgrade or cancel anything, and a Full control key can add credits in USDC or USDT. With a session (a wallet signature or an e-mailed code): the same, and buying, renewing and closing the account. Docs: /docs/account-api-keys"
  },
  "servers": [
   {
@@ -1648,6 +1648,9 @@
       ],
       "format": "int64"
      },
+     "credits": {
+      "type": "boolean"
+     },
      "mint": {
       "type": [
        "string",
@@ -1880,11 +1883,19 @@
       "items": {
        "$ref": "#/components/schemas/modules.PlanView"
       }
+     },
+     "credit_blocks": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "format": "int64"
+      }
      }
     },
     "required": [
      "plans",
-     "quote"
+     "quote",
+     "credit_blocks"
     ]
    },
    "billing.CheckoutReq": {
@@ -1901,6 +1912,13 @@
      },
      "recurring": {
       "type": "boolean"
+     },
+     "credits": {
+      "type": "string"
+     },
+     "blocks": {
+      "type": "integer",
+      "format": "int64"
      }
     }
    },
@@ -1960,6 +1978,10 @@
      },
      "term": {
       "$ref": "#/components/schemas/billing.TermPreview"
+     },
+     "credits": {
+      "type": "integer",
+      "format": "int64"
      }
     },
     "required": [
@@ -1967,8 +1989,7 @@
      "session_id",
      "amount_minor",
      "currency",
-     "recurring",
-     "term"
+     "recurring"
     ]
    },
    "billing.PortalResp": {
@@ -2188,6 +2209,13 @@
      },
      "payer": {
       "type": "string"
+     },
+     "credits": {
+      "type": "string"
+     },
+     "blocks": {
+      "type": "integer",
+      "format": "int64"
      }
     }
    },
@@ -2257,6 +2285,13 @@
      },
      "plan": {
       "type": "string"
+     },
+     "credits": {
+      "type": "string"
+     },
+     "blocks": {
+      "type": "integer",
+      "format": "int64"
      },
      "months": {
       "type": "integer",
@@ -4151,7 +4186,7 @@
   "/v1/payments": {
    "get": {
     "operationId": "get_v1_payments",
-    "summary": "your payments, newest first, 1,000 at most: id, amount_minor, currency, status, method, tier or module and plan, months, credits_granted, reference, paid_at",
+    "summary": "your payments, newest first, 1,000 at most: id, amount_minor, currency, status, method, tier or module and plan, months, credits (true for a credits block, which has no months), credits_granted, reference, paid_at",
     "description": "Request: none.",
     "security": [
      {
@@ -4164,7 +4199,7 @@
     "x-scope": "account:read",
     "responses": {
      "200": {
-      "description": "your payments, newest first, 1,000 at most: id, amount_minor, currency, status, method, tier or module and plan, months, credits_granted, reference, paid_at",
+      "description": "your payments, newest first, 1,000 at most: id, amount_minor, currency, status, method, tier or module and plan, months, credits (true for a credits block, which has no months), credits_granted, reference, paid_at",
       "content": {
        "application/json": {
         "schema": {
@@ -4415,6 +4450,70 @@
       }
      }
     ]
+   }
+  },
+  "/v1/billing/crypto-intent": {
+   "post": {
+    "operationId": "post_v1_billing_crypto_intent",
+    "summary": "one on-chain payment to make: recipient, amount, reference, expiry, and a ready transaction (tx) when payer is given. From a key any other body is 403 \"an account API key buys credits only: plans and modules are bought in the dashboard\", and over 10 of these in 10 minutes 429 \"too many payment intents\"",
+    "description": "Request: {credits, blocks, mint, payer}: credits is your running paid plan's name, blocks 1, 2 or 5 (1 when left out), mint the USDC or USDT mint (USDC when left out), payer the wallet that will sign. A key sends only these; a session can also send {tier} or {module, plan} with months, to buy a plan.",
+    "security": [
+     {
+      "accountApiKey": []
+     },
+     {
+      "session": []
+     }
+    ],
+    "x-scope": "full",
+    "responses": {
+     "200": {
+      "description": "one on-chain payment to make: recipient, amount, reference, expiry, and a ready transaction (tx) when payer is given. From a key any other body is 403 \"an account API key buys credits only: plans and modules are bought in the dashboard\", and over 10 of these in 10 minutes 429 \"too many payment intents\"",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/crypto.IntentResp"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "422": {
+      "$ref": "#/components/responses/Unreadable"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooMany"
+     },
+     "default": {
+      "$ref": "#/components/responses/Failure"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/crypto.IntentReq"
+       },
+       "example": {
+        "credits": "dev",
+        "blocks": 2,
+        "payer": "<your wallet>"
+       }
+      }
+     }
+    }
    }
   },
   "/v1/api-key": {
@@ -5078,8 +5177,8 @@
   "/v1/billing/checkout": {
    "post": {
     "operationId": "post_v1_billing_checkout",
-    "summary": "{url, session_id, amount_minor, currency, recurring, term}: the card checkout page to open",
-    "description": "Request: {tier} for a plan, or {module, plan} for a module plan; recurring for a card subscription.",
+    "summary": "{url, session_id, amount_minor, currency, recurring, term or credits}: the card checkout page to open",
+    "description": "Request: {tier} for a plan, {module, plan} for a module plan, or {credits: tier, blocks} for credits on your running plan (1, 2 or 5 times its monthly credits at as many times its price, the plan and its term unchanged); recurring for a card subscription.",
     "security": [
      {
       "session": []
@@ -5088,7 +5187,7 @@
     "x-scope": null,
     "responses": {
      "200": {
-      "description": "{url, session_id, amount_minor, currency, recurring, term}: the card checkout page to open",
+      "description": "{url, session_id, amount_minor, currency, recurring, term or credits}: the card checkout page to open",
       "content": {
        "application/json": {
         "schema": {
@@ -5125,62 +5224,6 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/billing.CheckoutReq"
-       }
-      }
-     }
-    }
-   }
-  },
-  "/v1/billing/crypto-intent": {
-   "post": {
-    "operationId": "post_v1_billing_crypto_intent",
-    "summary": "one on-chain payment to make: recipient, amount, reference, expiry, and a ready transaction when payer is given",
-    "description": "Request: {tier} or {module, plan}; months, mint (USDC or USDT) and the paying wallet as payer.",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "x-scope": null,
-    "responses": {
-     "200": {
-      "description": "one on-chain payment to make: recipient, amount, reference, expiry, and a ready transaction when payer is given",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/crypto.IntentResp"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     },
-     "409": {
-      "$ref": "#/components/responses/Conflict"
-     },
-     "422": {
-      "$ref": "#/components/responses/Unreadable"
-     },
-     "429": {
-      "$ref": "#/components/responses/TooMany"
-     },
-     "default": {
-      "$ref": "#/components/responses/Failure"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/crypto.IntentReq"
        }
       }
      }
