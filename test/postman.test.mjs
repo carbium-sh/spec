@@ -10,7 +10,6 @@ const newman = createRequire(import.meta.url)('newman')
 const json = (name) => JSON.parse(readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'))
 const collection = json('carbium.postman_collection.json')
 const served = json('served.json')
-const examples = json('examples.json')
 const structure = Object.fromEntries(json('openrpc.json').methods.map((m) => [m.name, m.paramStructure]))
 const openapi = json('openapi.json')
 const copy = (x) => structuredClone(x)
@@ -37,22 +36,6 @@ function rpcProblems(c) {
   return out
 }
 
-function restProblems(c) {
-  const items = requests(folder(c, 'REST'))
-  const have = items.map((i) => i.name)
-  const out = [
-    ...served.rest.filter((r) => !have.includes(r)).map((r) => `served but missing: ${r}`),
-    ...have.filter((n) => !served.rest.includes(n)).map((n) => `listed but not served: ${n}`),
-  ]
-  for (const i of items.filter((x) => served.rest.includes(x.name))) {
-    const [verb, path] = i.name.split(' ')
-    if (i.request.method !== verb || `/${i.request.url.path.join('/')}` !== path || i.request.url.host[0] !== '{{rpcUrl}}') out.push(`${i.name}: not a ${verb} to {{rpcUrl}}${path}`)
-    if (JSON.stringify(Object.fromEntries(i.request.url.query.map((q) => [q.key, q.value]))) !== JSON.stringify(examples[i.name])) out.push(`${i.name}: the query is not the example`)
-    if (!i.event?.length) out.push(`${i.name}: no test`)
-  }
-  return out
-}
-
 function accountProblems(c) {
   const want = Object.entries(openapi.paths).flatMap(([path, verbs]) => Object.keys(verbs).map((verb) => `${verb.toUpperCase()} ${path}`))
   const have = requests(folder(c, 'Account API')).map((i) => i.name)
@@ -65,17 +48,15 @@ function accountProblems(c) {
 function keyProblems(c) {
   const out = c.variable.filter((v) => /key/i.test(v.key) && v.value !== '').map((v) => `${v.key} is set`)
   const header = folder(c, 'JSON-RPC').auth.apikey.find((p) => p.key === 'value').value
-  const rest = folder(c, 'REST').auth.apikey.find((p) => p.key === 'value').value
   const bearer = folder(c, 'Account API').auth.bearer.find((p) => p.key === 'token').value
   if (header !== '{{serviceKey}}') out.push('the JSON-RPC key is not the serviceKey variable')
-  if (rest !== '{{serviceKey}}') out.push('the REST key is not the serviceKey variable')
   if (bearer !== '{{accountKey}}') out.push('the account key is not the accountKey variable')
   return out
 }
 
 // A stand-in for the door: a result for a served name sent with a key, "method not found" for any other name, 401 with
-// no key, and for a GET to a served REST route the given quote. It lets the collection run with no network and no real key.
-function stub(names, quote = { destAmountOut: '1500000', srcAmountIn: '10000000000' }) {
+// no key. It lets the collection run with no network and no real key.
+function stub(names) {
   const server = createServer((req, res) => {
     let text = ''
     req.on('data', (chunk) => { text += chunk })
@@ -84,7 +65,6 @@ function stub(names, quote = { destAmountOut: '1500000', srcAmountIn: '100000000
       const send = (status, body) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)) }
       const answer = (status, body) => send(status, { jsonrpc: '2.0', id, ...body })
       if (!req.headers['x-api-key']) return answer(401, { error: { code: -32001, message: 'missing api key' } })
-      if (req.method === 'GET') return served.rest.includes(`GET ${new URL(req.url, 'http://stand-in').pathname}`) ? send(200, quote) : send(404, { error: 'not found' })
       if (!names.includes(method)) return answer(200, { error: { code: -32601, message: 'method not found' } })
       answer(200, { result: 0 })
     })
@@ -101,7 +81,7 @@ const run = (c, url, key, only = 'JSON-RPC') => new Promise((resolve, reject) =>
 
 test('the collection is in the format Postman imports', () => {
   assert.equal(collection.info.schema, 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json')
-  assert.deepEqual(collection.item.map((f) => f.name), ['JSON-RPC', 'REST', 'Account API'])
+  assert.deepEqual(collection.item.map((f) => f.name), ['JSON-RPC', 'Account API'])
 })
 
 test('it has one request per served RPC method, each a well-formed call', () => {
@@ -117,20 +97,6 @@ test('it has one request per served RPC method, each a well-formed call', () => 
   slot.request.body.raw = slot.request.body.raw.replace('"params": []', '"params": {}')
   assert.deepEqual(rpcProblems(shaped), ['getSlot: params have the wrong shape for a by-position method'])
   assert.deepEqual(rpcProblems(collection), [])
-})
-
-test('it has exactly one request per REST route, a GET with the example query', () => {
-  const less = copy(collection)
-  folder(less, 'REST').item = []
-  assert.deepEqual(restProblems(less), ['served but missing: GET /cq1/quote'])
-  const more = copy(collection)
-  folder(more, 'REST').item.push({ ...copy(folder(more, 'REST').item[0]), name: 'GET /cq1/other' })
-  assert.deepEqual(restProblems(more), ['listed but not served: GET /cq1/other'])
-  const query = copy(collection)
-  folder(query, 'REST').item[0].request.url.query.pop()
-  assert.deepEqual(restProblems(query), ['GET /cq1/quote: the query is not the example'])
-  assert.deepEqual(restProblems(collection), [])
-  assert.equal(requests(folder(collection, 'REST')).length, served.rest.length)
 })
 
 test('it has one request per account API operation', () => {
@@ -156,8 +122,8 @@ test('no key ships in the file', () => {
   bad.variable.find((v) => v.key === 'serviceKey').value = 'something'
   assert.deepEqual(keyProblems(bad), ['serviceKey is set'])
   const inline = copy(collection)
-  folder(inline, 'REST').auth.apikey.find((p) => p.key === 'value').value = 'something'
-  assert.deepEqual(keyProblems(inline), ['the REST key is not the serviceKey variable'])
+  folder(inline, 'JSON-RPC').auth.apikey.find((p) => p.key === 'value').value = 'something'
+  assert.deepEqual(keyProblems(inline), ['the JSON-RPC key is not the serviceKey variable'])
   assert.deepEqual(keyProblems(collection), [])
 })
 
@@ -170,15 +136,7 @@ test('it runs in the Postman runtime: every request passes against a stand-in do
     assert.equal((await run(wrong, door.url, 'test')).failed, 1, 'a misspelt method must fail its request')
     assert.equal((await run(collection, door.url, '')).failed, served.rpc.length, 'with no key every request must fail')
     assert.deepEqual(await run(collection, door.url, 'test'), { requests: served.rpc.length, failed: 0 })
-    assert.equal((await run(collection, door.url, '', 'REST')).failed, served.rest.length, 'with no key every REST request must fail')
-    assert.deepEqual(await run(collection, door.url, 'test', 'REST'), { requests: served.rest.length, failed: 0 })
   } finally {
     door.close()
-  }
-  const noQuote = await stub(served.rpc, { outAmount: '1500000' })
-  try {
-    assert.equal((await run(collection, noQuote.url, 'test', 'REST')).failed, 1, 'an answer without destAmountOut must fail its request')
-  } finally {
-    noQuote.close()
   }
 })

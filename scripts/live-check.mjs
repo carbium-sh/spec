@@ -1,5 +1,5 @@
 // Calls every cheap HTTPS method in openrpc.json once and checks the live answer against that method's result schema,
-// so a wrong type in the spec is caught here and not by a user. Each REST route in served.json is called once too.
+// so a wrong type in the spec is caught here and not by a user.
 // Usage: CARBIUM_KEY=<your c_serv_ key> node scripts/live-check.mjs
 // One call a second. Exits 0 when every call matched, 1 on a mismatch or a method the services do not serve, 2 without
 // a key, 3 when any call is still unread after its one retry.
@@ -9,8 +9,6 @@ import Ajv from 'ajv'
 
 const json = (name) => JSON.parse(readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'))
 export const spec = json('openrpc.json')
-const served = json('served.json')
-const examples = json('examples.json')
 
 // Never called, each for its reason.
 export const SKIPS = {
@@ -25,7 +23,7 @@ export const SKIPS = {
 export const CALLS = [
   'getSlot', 'getBlocks', 'getBlock', 'getBlockCommitment', 'getBlockTime', 'getBlocksWithLimit', 'getSlotLeaders',
   'getSignaturesForAddress', 'getSignatureStatuses', 'getTransaction', 'getLatestBlockhash', 'isBlockhashValid',
-  'getVoteAccounts', 'getInflationReward', 'quote', 'swap', 'GET /cq1/quote',
+  'getVoteAccounts', 'getInflationReward', 'quote', 'swap',
   'getAccountInfo', 'getAgGenesisCert', 'getAsset', 'getAssetBatch', 'getAssets', 'getAssetsByAuthority',
   'getAssetsByCreator', 'getAssetsByGroup', 'getAssetsByOwner', 'getBalance', 'getBlockHeight', 'getBlockProduction',
   'getClusterNodes', 'getEpochInfo', 'getEpochSchedule', 'getFirstAvailableBlock', 'getGenesisHash', 'getHealth',
@@ -74,16 +72,15 @@ const FILLS = {
   getTransactionsForAddress: () => [TOKEN_ACCOUNT, { limit: 5 }],
 }
 
-// Every HTTPS method in the spec and every REST route is either called or skipped, never both, and both lists name only
-// such methods and routes.
-export function accounting(doc = spec, calls = CALLS, skips = SKIPS, routes = served.rest) {
-  const https = [...doc.methods.filter((m) => !m.servers).map((m) => m.name), ...routes]
+// Every HTTPS method in the spec is either called or skipped, never both, and both lists name only such methods.
+export function accounting(doc = spec, calls = CALLS, skips = SKIPS) {
+  const https = doc.methods.filter((m) => !m.servers).map((m) => m.name)
   const skipped = Object.keys(skips)
   return [
     ...https.filter((n) => !calls.includes(n) && !skipped.includes(n)).map((n) => `${n} is in neither list`),
     ...calls.filter((n) => skipped.includes(n)).map((n) => `${n} is in both lists`),
     ...calls.filter((n, i) => calls.indexOf(n) !== i).map((n) => `${n} is called twice`),
-    ...[...calls, ...skipped].filter((n) => !https.includes(n)).map((n) => `${n} is listed but is neither an HTTPS method in openrpc.json nor a REST route in served.json`),
+    ...[...calls, ...skipped].filter((n) => !https.includes(n)).map((n) => `${n} is listed but is not an HTTPS method in openrpc.json`),
   ]
 }
 
@@ -133,8 +130,8 @@ function mismatches(errors, result) {
 
 // Runs the check through call(method, params) -> { status, json }. Returns the exit code, the lines to print (one per
 // method that is not MATCH, then the total) and each method's result.
-export async function liveCheck(call, { doc = spec, calls = CALLS, skips = SKIPS, routes = served.rest } = {}) {
-  const problems = accounting(doc, calls, skips, routes)
+export async function liveCheck(call, { doc = spec, calls = CALLS, skips = SKIPS } = {}) {
+  const problems = accounting(doc, calls, skips)
   if (problems.length) return { code: 1, lines: [...problems.map((p) => `ACCOUNTING ${p}`), 'total: the lists do not match openrpc.json, nothing was called'], results: {} }
   const ajv = new Ajv({ strict: false, allErrors: true, verbose: true })
   const methods = new Map(doc.methods.map((m) => [m.name, m]))
@@ -143,13 +140,6 @@ export async function liveCheck(call, { doc = spec, calls = CALLS, skips = SKIPS
   const results = {}
 
   const check = async (name) => {
-    if (routes.includes(name)) {
-      // A REST route has no schema in openrpc.json. It is the quote's REST form: a 200 must carry the quote's
-      // destAmountOut as a string.
-      const { status, json } = await call(name, examples[name])
-      if (status !== 200) return { kind: 'UNREAD', why: status ? `status ${status}` : 'no answer' }
-      return typeof json?.destAmountOut === 'string' ? { kind: 'MATCH' } : { kind: 'MISMATCH', why: `answer.destAmountOut: wanted a string, got ${typeOf(json?.destAmountOut)}` }
-    }
     const m = methods.get(name)
     const params = FILLS[name] ? FILLS[name](fresh) : exampleParams(m)
     if (FILLS[name] && !params) return { kind: 'UNREAD', why: 'a fresh value it needs was not read' }
@@ -186,24 +176,20 @@ export async function liveCheck(call, { doc = spec, calls = CALLS, skips = SKIPS
   }
 
   const lines = calls.filter((n) => results[n].kind !== 'MATCH').map((n) => scrub(`${results[n].kind} ${n}: ${results[n].why}`))
-  lines.push(`total: ${calls.length + Object.keys(skips).length} methods and routes, ${count('MATCH')} match, ${count('MISMATCH')} mismatch, ${count('NOT SERVED')} not served, ${count('UNREAD')} unread, ${Object.keys(skips).length} skipped (${Object.keys(skips).join(', ')})`)
+  lines.push(`total: ${calls.length + Object.keys(skips).length} methods, ${count('MATCH')} match, ${count('MISMATCH')} mismatch, ${count('NOT SERVED')} not served, ${count('UNREAD')} unread, ${Object.keys(skips).length} skipped (${Object.keys(skips).join(', ')})`)
   if (!readSome) lines.push('no answer was read: every call was refused or went unanswered, so nothing was checked')
   // A pass is every call read and fitting: a reading that is missing is not a pass.
   return { code: count('MISMATCH') || count('NOT SERVED') ? 1 : count('UNREAD') ? 3 : 0, lines, results }
 }
 
-// The HTTPS call: the key in the x-api-key header only, at most one call a second. A REST route is named "VERB /path"
-// and takes its params as the query.
+// The HTTPS call: the key in the x-api-key header only, at most one call a second.
 export function httpCall(key, url = spec.servers[0].url) {
   let id = 0
   let last = -Infinity
   return async (method, params) => {
     const wait = last + 1000 - Date.now()
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
-    const [verb, path] = method.split(' ')
-    const [target, init] = path
-      ? [`${url}${path}?${new URLSearchParams(params)}`, { method: verb, headers: { 'x-api-key': key } }]
-      : [url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, ...(params === undefined ? {} : { params }) }) }]
+    const [target, init] = [url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, ...(params === undefined ? {} : { params }) }) }]
     // A 503 with Retry-After is the service filling a cache: ask again after that wait, up to four asks.
     for (let asks = 1; ; asks++) {
       last = Date.now()

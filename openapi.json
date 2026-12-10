@@ -1354,12 +1354,20 @@
      "remaining": {
       "type": "integer",
       "format": "int64"
+     },
+     "runway_secs": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64"
      }
     },
     "required": [
      "granted",
      "used",
-     "remaining"
+     "remaining",
+     "runway_secs"
     ]
    },
    "balance.InvoiceView": {
@@ -4103,7 +4111,7 @@
   "/v1/balance": {
    "get": {
     "operationId": "get_v1_balance",
-    "summary": "{granted, used, remaining}, in credits",
+    "summary": "{granted, used, remaining, runway_secs}, in credits; runway_secs is how long the remaining credits last at the last 24 hours' use, in seconds, null with no use in 24 hours or when the use could not be read",
     "description": "Request: none.",
     "security": [
      {
@@ -4116,7 +4124,7 @@
     "x-scope": "account:read",
     "responses": {
      "200": {
-      "description": "{granted, used, remaining}, in credits",
+      "description": "{granted, used, remaining, runway_secs}, in credits; runway_secs is how long the remaining credits last at the last 24 hours' use, in seconds, null with no use in 24 hours or when the use could not be read",
       "content": {
        "application/json": {
         "schema": {

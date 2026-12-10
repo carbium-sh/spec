@@ -1,7 +1,7 @@
 {
  "info": {
   "name": "carbium services",
-  "description": "Every JSON-RPC method served over HTTPS at services.carbium.sh (the WebSocket subscriptions are in openrpc.json), the old REST quote route, and every account API call on carbium.sh.\n\nKeys: put serviceKey (a c_serv_ key) and accountKey (a c_acct_ key) in a Postman environment as current values, or in the Postman Vault, so a key never leaves with an exported or shared collection.\n\nDo not run the whole collection: the folder \"Changes the account\" creates, changes and removes keys and webhooks, and some JSON-RPC calls cost many credits. Send those one at a time.",
+  "description": "Every JSON-RPC method served over HTTPS at services.carbium.sh (the WebSocket subscriptions are in openrpc.json) and every account API call on carbium.sh.\n\nKeys: put serviceKey (a c_serv_ key) and accountKey (a c_acct_ key) in a Postman environment as current values, or in the Postman Vault, so a key never leaves with an exported or shared collection.\n\nDo not run the whole collection: the folder \"Changes the account\" creates, changes and removes keys and webhooks, and some JSON-RPC calls cost many credits. Send those one at a time.",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
  },
  "variable": [
@@ -2670,83 +2670,6 @@
    ]
   },
   {
-   "name": "REST",
-   "description": "One request per REST route. These routes have no schema in openrpc.json, which describes JSON-RPC only.",
-   "auth": {
-    "type": "apikey",
-    "apikey": [
-     {
-      "key": "key",
-      "value": "x-api-key",
-      "type": "string"
-     },
-     {
-      "key": "value",
-      "value": "{{serviceKey}}",
-      "type": "string"
-     },
-     {
-      "key": "in",
-      "value": "header",
-      "type": "string"
-     }
-    ]
-   },
-   "item": [
-    {
-     "name": "GET /cq1/quote",
-     "event": [
-      {
-       "listen": "test",
-       "script": {
-        "type": "text/javascript",
-        "exec": [
-         "pm.test('answers with a quote', () => {",
-         "  pm.response.to.have.status(200)",
-         "  const body = pm.response.json()",
-         "  pm.expect(body).to.be.an('object')",
-         "  pm.expect(body).to.have.property('destAmountOut')",
-         "})"
-        ]
-       }
-      }
-     ],
-     "request": {
-      "method": "GET",
-      "header": [],
-      "url": {
-       "raw": "{{rpcUrl}}/cq1/quote?src_mint=So11111111111111111111111111111111111111112&dst_mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount_in=10000000000&slippage_bps=50",
-       "host": [
-        "{{rpcUrl}}"
-       ],
-       "path": [
-        "cq1",
-        "quote"
-       ],
-       "query": [
-        {
-         "key": "src_mint",
-         "value": "So11111111111111111111111111111111111111112"
-        },
-        {
-         "key": "dst_mint",
-         "value": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
-        },
-        {
-         "key": "amount_in",
-         "value": "10000000000"
-        },
-        {
-         "key": "slippage_bps",
-         "value": "50"
-        }
-       ]
-      }
-     }
-    }
-   ]
-  },
-  {
    "name": "Account API",
    "auth": {
     "type": "bearer",
@@ -3005,7 +2928,7 @@
          ],
          "variable": []
         },
-        "description": "Request: none. Answers: {granted, used, remaining}, in credits."
+        "description": "Request: none. Answers: {granted, used, remaining, runway_secs}, in credits; runway_secs is how long the remaining credits last at the last 24 hours' use, in seconds, null with no use in 24 hours or when the use could not be read."
        }
       },
       {

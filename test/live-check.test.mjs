@@ -3,26 +3,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { liveCheck, httpCall, accounting, CALLS, SKIPS, spec } from '../scripts/live-check.mjs'
 
 const script = fileURLToPath(new URL('../scripts/live-check.mjs', import.meta.url))
 const copy = (x) => structuredClone(x)
-const served = JSON.parse(readFileSync(new URL('../served.json', import.meta.url), 'utf8'))
-const examples = JSON.parse(readFileSync(new URL('../examples.json', import.meta.url), 'utf8'))
 const answer = (result) => ({ status: 200, json: { jsonrpc: '2.0', id: 1, result } })
 const refusal = { status: 200, json: { jsonrpc: '2.0', id: 1, error: { code: -32000, message: 'not in the table' } } }
 const notServed = { status: 200, json: { jsonrpc: '2.0', id: 1, error: { code: -32601, message: 'Method not found' } } }
 
 // A stand-in service: a method in the table answers from it (an answer, or a function of how many times the method
-// has been called), every other method is refused (a REST route with a 503). It records each call.
+// has been called), every other method is refused. It records each call.
 async function run(table = {}, options) {
   const seen = []
   const call = async (method, params) => {
     seen.push({ method, params })
     const entry = table[method]
-    return typeof entry === 'function' ? entry(seen.filter((c) => c.method === method).length) : entry ?? (method.includes(' ') ? { status: 503 } : refusal)
+    return typeof entry === 'function' ? entry(seen.filter((c) => c.method === method).length) : entry ?? refusal
   }
   return { ...(await liveCheck(call, options)), seen }
 }
@@ -118,7 +115,7 @@ test('a refusal is UNREAD and is tried once more at the end', async () => {
   assert.deepEqual(out.results.getBlockHeight, { kind: 'MATCH' })
   assert.equal(out.seen.filter((c) => c.method === 'getBlockHeight').length, 2)
   assert.ok(out.lines.includes('UNREAD getSlot: status 503'))
-  assert.equal(out.lines.at(-1), `total: 69 methods and routes, 2 match, 0 mismatch, 0 not served, 62 unread, 5 skipped (${Object.keys(SKIPS).join(', ')})`)
+  assert.equal(out.lines.at(-1), `total: 68 methods, 2 match, 0 mismatch, 0 not served, 61 unread, 5 skipped (${Object.keys(SKIPS).join(', ')})`)
   assert.equal(out.code, 3)
 })
 
@@ -152,18 +149,16 @@ test('every HTTPS method is called or skipped, never neither and never both', as
   assert.deepEqual(accounting(spec, [...CALLS, 'getSlot']), ['getSlot is called twice'])
   const less = copy(spec)
   less.methods = less.methods.filter((m) => m.name !== 'getSlot')
-  const neither = 'is listed but is neither an HTTPS method in openrpc.json nor a REST route in served.json'
+  const neither = 'is listed but is not an HTTPS method in openrpc.json'
   assert.deepEqual(accounting(less), [`getSlot ${neither}`])
   assert.deepEqual(accounting(spec, [...CALLS, 'slotSubscribe']), [`slotSubscribe ${neither}`])
-  assert.deepEqual(accounting(spec, CALLS, SKIPS, [...served.rest, 'GET /cq1/other']), ['GET /cq1/other is in neither list'])
-  assert.deepEqual(accounting(spec, CALLS, SKIPS, []), [`GET /cq1/quote ${neither}`])
   assert.deepEqual(accounting(), [])
-  assert.equal(CALLS.length + Object.keys(SKIPS).length, spec.methods.filter((m) => !m.servers).length + served.rest.length)
+  assert.equal(CALLS.length + Object.keys(SKIPS).length, spec.methods.filter((m) => !m.servers).length)
 })
 
 test('exit 0 only when every call matched, 1 on a mismatch or a method not served, 3 while any call is unread', async () => {
   // A spec of two methods, so every call can be answered.
-  const two = { doc: { ...spec, methods: spec.methods.filter((m) => ['getSlot', 'getBlockHeight'].includes(m.name)) }, calls: ['getSlot', 'getBlockHeight'], skips: {}, routes: [] }
+  const two = { doc: { ...spec, methods: spec.methods.filter((m) => ['getSlot', 'getBlockHeight'].includes(m.name)) }, calls: ['getSlot', 'getBlockHeight'], skips: {} }
   assert.equal((await run({ getSlot: answer(5000), getBlockHeight: { status: 503 } }, two)).code, 3, 'one reading missing is not a pass')
   assert.equal((await run({ getSlot: answer(5000), getBlockHeight: answer('7') }, two)).code, 1)
   assert.equal((await run({ getSlot: answer(5000), getBlockHeight: notServed }, two)).code, 1)
@@ -173,23 +168,6 @@ test('exit 0 only when every call matched, 1 on a mismatch or a method not serve
   assert.equal(unavailable.code, 3)
   assert.equal(unavailable.lines.at(-1), 'no answer was read: every call was refused or went unanswered, so nothing was checked')
   assert.equal(unavailable.seen.length, new Set(unavailable.seen.map((c) => c.method)).size, 'no method is called twice')
-})
-
-test('the REST quote route is MATCH on 200 with destAmountOut as a string, MISMATCH on another 200, UNREAD on a refusal', async () => {
-  const route = 'GET /cq1/quote'
-  for (const [entry, kind, why, calls] of [
-    [answer('1'), 'MISMATCH', 'answer.destAmountOut: wanted a string, got nothing', 1],
-    [{ status: 200, json: { destAmountOut: 1500000 } }, 'MISMATCH', 'answer.destAmountOut: wanted a string, got integer', 1],
-    [{ status: 503, json: { destAmountOut: '1500000' } }, 'UNREAD', 'status 503', 2],
-  ]) {
-    const planted = await run({ getTransactionCount: answer(10), [route]: entry })
-    assert.deepEqual(planted.results[route], { kind, why })
-    assert.equal(planted.seen.filter((c) => c.method === route).length, calls)
-    assert.notEqual(planted.code, 0)
-  }
-  const out = await run({ [route]: { status: 200, json: { destAmountOut: '1500000' } } })
-  assert.deepEqual(out.results[route], { kind: 'MATCH' })
-  assert.deepEqual(paramsOf(out, route), examples[route])
 })
 
 // The command line runs in its own process with a stand-in fetch loaded first.
@@ -212,7 +190,7 @@ test('with no key it exits 2 before any call', () => {
   }
 })
 
-// A service that echoes the key back in its answers, and answers the REST quote only when its query arrived. Each call
+// A service that echoes the key back in its answers. Each call
 // is recorded without the key: where the key arrived and when, on a clock that moves only when the command waits.
 function echo() {
   const key = process.env.CARBIUM_KEY
@@ -224,10 +202,9 @@ function echo() {
     return realTimeout(fn, 0, ...args)
   }
   globalThis.fetch = async (url, init) => {
-    const method = init.body ? JSON.parse(init.body).method : `${init.method} ${new URL(url).pathname}`
+    const method = JSON.parse(init.body).method
     const record = { method, at: now, header: init.headers['x-api-key'].includes(key), elsewhere: String(url).includes(key) || String(init.body ?? '').includes(key) }
     process.stderr.write(`stub ${JSON.stringify(record)}\n`)
-    if (method === 'GET /cq1/quote' && new URL(url).searchParams.get('src_mint')) return new Response(JSON.stringify({ destAmountOut: '1500000' }), { status: 200 })
     const body = method === 'getSlot' ? { result: 5000 } : method === 'getBalance' ? { result: { context: { slot: 1 }, value: key } } : { error: { code: -32000, message: `refused ${key} here` } }
     return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, ...body }), { status: 200 })
   }
@@ -240,8 +217,6 @@ test('the key never appears in the output, travels in the x-api-key header only,
   // The planted echo reached the output: the words around the key are printed, the key is not.
   assert.ok(out.stdout.includes('UNREAD getHealth: status 200, error -32000: refused [key] here'))
   assert.ok(out.stdout.includes('MISMATCH getBalance: result.value: schema says number, got string'))
-  assert.ok(!out.stdout.includes('GET /cq1/quote'), 'the REST quote went out as a GET with its query and was read')
-  assert.ok(calls.some((c) => c.method === 'GET /cq1/quote'))
   assert.ok(!(out.stdout + out.stderr).includes(canary.slice('c_serv_'.length)))
   assert.equal(out.status, 1)
   assert.ok(calls.length > CALLS.length, 'each refused method is tried once more')
