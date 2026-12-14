@@ -17,6 +17,7 @@ export const SKIPS = {
   getFeeForMessage: 'it needs a transaction message',
   getProgramAccounts: 'a heavy scan',
   getLargestAccounts: 'a heavy scan',
+  getTokenLargestAccounts: 'a heavy scan (past 80,000 token accounts a mint may answer -32012)',
 }
 
 // Called in this order: each method that gives a fresh value comes before the methods that use it.

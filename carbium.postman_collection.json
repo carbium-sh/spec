@@ -1700,6 +1700,45 @@
        }
       },
       {
+       "name": "getTokenLargestAccounts",
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('answers with a result', () => {",
+           "  pm.response.to.have.status(200)",
+           "  const body = pm.response.json()",
+           "  pm.expect(body, JSON.stringify(body.error)).to.not.have.property('error')",
+           "  pm.expect(body).to.have.property('result')",
+           "})"
+          ]
+         }
+        }
+       ],
+       "request": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{rpcUrl}}",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"getTokenLargestAccounts\",\n  \"params\": [\n    \"<mint>\"\n  ]\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
+        },
+        "description": "Replace each value in angle brackets with your own."
+       }
+      },
+      {
        "name": "getTokenSupply",
        "event": [
         {
@@ -2890,7 +2929,7 @@
          ],
          "variable": []
         },
-        "description": "Request: none; the same ?from=, ?to= and ?key_id= as GET /v1/usage. Answers: {hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, credits_charged, p50_ms, p99_ms}]}: one line per kind of quote, swap and prices call over the range; upstream tells a quote with USD values (cquote_usd), a gasless swap (swap_gasless) or the older GET quote address (cq1) apart, and \"\" is a call stopped before it reached a route. failed is answered but not ok, refused is stopped at the door, never both. Refusals are counted on a method's \"\" line; refused is null on a line where none is counted. p50_ms and p99_ms are milliseconds over answered calls, null when there are none. unknown lists the hours not counted yet (this hour among them); a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s."
+        "description": "Request: none; the same ?from=, ?to= and ?key_id= as GET /v1/usage. Answers: {hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, refused_by, credits_charged, resp_bytes, p50_ms, p99_ms}], peak, plan}: one line per kind of quote, swap, prices and health call; upstream cquote_usd is a quote in USD, swap_gasless a gasless swap, cq1 the old GET quote path, prices_stream the price stream (prices: opens; wsStreamBytes: bytes sent, credits also in WebSocket usage), \"\" a call stopped before a route. failed is answered but not ok, refused stopped at the door, never both; refusals are counted on a method's \"\" line (refused null elsewhere), refused_by by reason ({\"rate\": 3}), none named before 2026-12-10. p50_ms, p99_ms: ms over answered calls, else null. quote, swap and prices share the plan's rate: peak {rps, at, tried_rps, by_method} is the account's busiest second or null; plan {name, rps}. A peak up to twice rps is the burst; \"rate\" refusals mean the limit. unknown lists the hours not counted yet; a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s."
        }
       },
       {

@@ -115,7 +115,7 @@ test('a refusal is UNREAD and is tried once more at the end', async () => {
   assert.deepEqual(out.results.getBlockHeight, { kind: 'MATCH' })
   assert.equal(out.seen.filter((c) => c.method === 'getBlockHeight').length, 2)
   assert.ok(out.lines.includes('UNREAD getSlot: status 503'))
-  assert.equal(out.lines.at(-1), `total: 68 methods, 2 match, 0 mismatch, 0 not served, 61 unread, 5 skipped (${Object.keys(SKIPS).join(', ')})`)
+  assert.equal(out.lines.at(-1), `total: 69 methods, 2 match, 0 mismatch, 0 not served, 61 unread, 6 skipped (${Object.keys(SKIPS).join(', ')})`)
   assert.equal(out.code, 3)
 })
 
