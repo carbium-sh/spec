@@ -1329,7 +1329,10 @@
       "format": "int64"
      },
      "at": {
-      "type": "string"
+      "type": [
+       "string",
+       "null"
+      ]
      },
      "tried_rps": {
       "type": "integer",
@@ -4025,7 +4028,7 @@
   "/v1/usage/quote": {
    "get": {
     "operationId": "get_v1_usage_quote",
-    "summary": "{hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, refused_by, credits_charged, resp_bytes, p50_ms, p99_ms}], peak, plan}: one line per kind of quote, swap, prices and health call; upstream cquote_usd is a quote in USD, swap_gasless a gasless swap, cq1 the old GET quote path, prices_stream the price stream (prices: opens; wsStreamBytes: bytes sent, credits also in WebSocket usage), \"\" a call stopped before a route. failed is answered but not ok, refused stopped at the door, never both; refusals are counted on a method's \"\" line (refused null elsewhere), refused_by by reason ({\"rate\": 3}), none named before 2026-12-10. p50_ms, p99_ms: ms over answered calls, else null. quote, swap and prices share the plan's rate: peak {rps, at, tried_rps, by_method} is the account's busiest second or null; plan {name, rps}. A peak up to twice rps is the burst; \"rate\" refusals mean the limit. unknown lists the hours not counted yet; a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s",
+    "summary": "{hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, refused_by, credits_charged, resp_bytes, p50_ms, p99_ms}], peak, plan}: one line per kind of quote, swap, prices and health call; upstream cquote_usd is a quote in USD, swap_gasless a gasless swap, cq1 the old GET quote path, prices_stream the price stream (prices: opens; wsStreamBytes: bytes sent, credits also in WebSocket usage), \"\" a call stopped before a route. failed is answered but not ok, refused stopped at the door, never both; refusals are counted on a method's \"\" line (refused null elsewhere), refused_by by reason ({\"rate\": 3}). p50_ms, p99_ms: ms over answered calls, else null. quote, swap and prices share the plan's rate: peak {rps, at, tried_rps, by_method} is the account's busiest second or null; plan {name, rps}. unknown lists the hours not counted yet; a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s",
     "description": "Request: none; the same ?from=, ?to= and ?key_id= as GET /v1/usage.",
     "security": [
      {
@@ -4038,7 +4041,7 @@
     "x-scope": "usage:read",
     "responses": {
      "200": {
-      "description": "{hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, refused_by, credits_charged, resp_bytes, p50_ms, p99_ms}], peak, plan}: one line per kind of quote, swap, prices and health call; upstream cquote_usd is a quote in USD, swap_gasless a gasless swap, cq1 the old GET quote path, prices_stream the price stream (prices: opens; wsStreamBytes: bytes sent, credits also in WebSocket usage), \"\" a call stopped before a route. failed is answered but not ok, refused stopped at the door, never both; refusals are counted on a method's \"\" line (refused null elsewhere), refused_by by reason ({\"rate\": 3}), none named before 2026-12-10. p50_ms, p99_ms: ms over answered calls, else null. quote, swap and prices share the plan's rate: peak {rps, at, tried_rps, by_method} is the account's busiest second or null; plan {name, rps}. A peak up to twice rps is the burst; \"rate\" refusals mean the limit. unknown lists the hours not counted yet; a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s",
+      "description": "{hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, refused_by, credits_charged, resp_bytes, p50_ms, p99_ms}], peak, plan}: one line per kind of quote, swap, prices and health call; upstream cquote_usd is a quote in USD, swap_gasless a gasless swap, cq1 the old GET quote path, prices_stream the price stream (prices: opens; wsStreamBytes: bytes sent, credits also in WebSocket usage), \"\" a call stopped before a route. failed is answered but not ok, refused stopped at the door, never both; refusals are counted on a method's \"\" line (refused null elsewhere), refused_by by reason ({\"rate\": 3}). p50_ms, p99_ms: ms over answered calls, else null. quote, swap and prices share the plan's rate: peak {rps, at, tried_rps, by_method} is the account's busiest second or null; plan {name, rps}. unknown lists the hours not counted yet; a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s",
       "content": {
        "application/json": {
         "schema": {
