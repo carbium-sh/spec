@@ -2,6 +2,8 @@
 
 Machine-readable descriptions of the JSON-RPC methods served at `services.carbium.sh`.
 
+Get a free key at [carbium.sh](https://carbium.sh). [API docs](https://carbium.sh/docs) | [SDKs and tools](https://carbium.sh/sdk) | [Plans](https://carbium.sh/pricing.md)
+
 | File | What it holds |
 |---|---|
 | [openrpc.json](openrpc.json) | An OpenRPC 1.4 document: every RPC, DAS and quote method, and every WebSocket subscription with its unsubscribe. Each method has its params, its result and one example. |
@@ -44,6 +46,16 @@ The tests check that the document is valid OpenRPC, that it lists exactly the na
 CI also rebuilds both files from the SDK commit named in `info.x-sdk-commit` and fails if they differ from the committed ones. A daily run compares `openapi.json` with the file carbium.sh serves and runs the live check; when it fails it opens an issue here.
 
 The live check calls each HTTPS method in `openrpc.json` once and checks the answer against that method's result schema. A 503 whose `Retry-After` is a number of seconds is asked again after that wait (1 to 30 seconds), up to four asks per call. It skips five methods that send, need a transaction or scan heavily, and the swap call only builds an unsigned transaction for a public address. Run it with `CARBIUM_KEY=<your c_serv_ key> node scripts/live-check.mjs`: it makes one call a second and prints a line for each call that did not match. It exits 0 only when every call matched, 1 on a mismatch or a method the services do not serve, and 3 when any call is still UNREAD after its one retry. UNREAD means the call was refused (a rate limit, no credits, a server error or a JSON-RPC error), timed out, or waited on a value an earlier call did not give, so its shape was not checked.
+
+## More from Carbium
+
+| | |
+|---|---|
+| [Cookbook](https://github.com/carbium-sh/cookbook) | One task per recipe, in TypeScript, Python, Rust and Go |
+| [Starters](https://github.com/carbium-sh/starters) | Six projects: `npm create carbium-app@latest my-app` |
+| [Agent skills](https://github.com/carbium-sh/skills) | For Claude Code, Cursor, Codex and others: `npx skills add carbium-sh/skills` |
+| [MCP server](https://carbium.sh/sdk/mcp) | `npx -y @carbium/mcp` |
+| [API docs](https://carbium.sh/docs) | Every method with its limits and errors |
 
 ## License
 
