@@ -12,6 +12,7 @@
 !/served.json
 !/examples.json
 !/openrpc.json
+!/asyncapi.json
 !/openapi.json
 !/carbium.postman_collection.json
 

@@ -41,7 +41,7 @@ jobs:
           ref: ${{ steps.sdk.outputs.commit }}
           path: carbium-js
           persist-credentials: false
-      - run: node scripts/build-openrpc.mjs --sdk carbium-js --commit "$COMMIT" && node scripts/build-postman.mjs
+      - run: node scripts/build-openrpc.mjs --sdk carbium-js --commit "$COMMIT" && node scripts/build-asyncapi.mjs && node scripts/build-postman.mjs
         env:
           COMMIT: ${{ steps.sdk.outputs.commit }}
-      - run: git diff --exit-code -- openrpc.json carbium.postman_collection.json
+      - run: git diff --exit-code -- openrpc.json asyncapi.json carbium.postman_collection.json

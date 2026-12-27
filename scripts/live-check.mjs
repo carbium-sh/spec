@@ -85,7 +85,7 @@ export function accounting(doc = spec, calls = CALLS, skips = SKIPS) {
   ]
 }
 
-const scrub = (text) => String(text).replace(/c_(?:serv|acct)_[A-Za-z0-9_-]+|whsec_[A-Za-z0-9+/=_-]+/g, '[key]').replace(/\s+/g, ' ')
+export const scrub = (text) => String(text).replace(/c_(?:serv|acct)_[A-Za-z0-9_-]+|whsec_[A-Za-z0-9+/=_-]+/g, '[key]').replace(/\s+/g, ' ')
 
 function exampleParams(m) {
   const values = m.examples[0].params
@@ -107,7 +107,7 @@ function says(e) {
 
 // The schema's complaints as "path: schema says X, got Y". An error at a parent of another error's path comes from
 // another branch of a union, so the deepest ones are the precise ones.
-function mismatches(errors, result) {
+export function mismatches(errors, result, label = 'result') {
   const errs = errors.filter((e) => !['anyOf', 'oneOf', 'allOf', 'if'].includes(e.keyword)).map((e) => {
     const field = e.params.missingProperty ?? e.params.additionalProperty
     const pointer = field === undefined ? e.instancePath : `${e.instancePath}/${String(field).replace(/~/g, '~0').replace(/\//g, '~1')}`
@@ -118,7 +118,7 @@ function mismatches(errors, result) {
     const parts = pointer.split('/').slice(1).map((p) => p.replace(/~1/g, '/').replace(/~0/g, '~'))
     let value = result
     for (const p of parts) value = value?.[p]
-    const path = 'result' + parts.map((p) => (/^\d+$/.test(p) ? '[]' : /^[A-Za-z_$][\w$]{0,31}$/.test(p) ? `.${p}` : '.*')).join('')
+    const path = label + parts.map((p) => (/^\d+$/.test(p) ? '[]' : /^[A-Za-z_$][\w$]{0,31}$/.test(p) ? `.${p}` : '.*')).join('')
     const title = e.parentSchema?.title ? ` (${e.parentSchema.title})` : ''
     const group = groups.get(path + title) ?? { says: new Set(), got: new Set() }
     group.says.add(says(e))

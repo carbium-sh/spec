@@ -1,0 +1,3624 @@
+{
+ "asyncapi": "3.0.0",
+ "info": {
+  "title": "carbium services WebSocket",
+  "version": "0.1.0",
+  "description": "The WebSocket subscriptions at services.carbium.sh: JSON-RPC 2.0 over one socket. This document describes your client: an operation with action send is a request you send, one with action receive is a frame you get. Wait for each subscribe's reply: its result is the subscription id, and every notification names that id in params.subscription. An id lives as long as its connection, and nothing is replayed after a reconnect. Coverage, limits, handshake refusals and close codes are in the guide.",
+  "contact": {
+   "name": "Carbium",
+   "url": "https://carbium.sh"
+  },
+  "license": {
+   "name": "MIT"
+  },
+  "externalDocs": {
+   "url": "https://carbium.sh/skill/websocket.md"
+  },
+  "x-sdk-commit": "6e42cde3a3e5cb4b1f56b61290e7c6d88d79fb04"
+ },
+ "defaultContentType": "application/json",
+ "servers": {
+  "mainnet": {
+   "host": "services.carbium.sh",
+   "protocol": "wss",
+   "security": [
+    {
+     "$ref": "#/components/securitySchemes/header"
+    },
+    {
+     "$ref": "#/components/securitySchemes/subprotocol"
+    },
+    {
+     "$ref": "#/components/securitySchemes/query"
+    }
+   ],
+   "bindings": {
+    "ws": {}
+   }
+  }
+ },
+ "channels": {
+  "socket": {
+   "address": "/",
+   "servers": [
+    {
+     "$ref": "#/servers/mainnet"
+    }
+   ],
+   "messages": {
+    "accountSubscribe": {
+     "$ref": "#/components/messages/accountSubscribe"
+    },
+    "accountUnsubscribe": {
+     "$ref": "#/components/messages/accountUnsubscribe"
+    },
+    "accountNotification": {
+     "$ref": "#/components/messages/accountNotification"
+    },
+    "blockSubscribe": {
+     "$ref": "#/components/messages/blockSubscribe"
+    },
+    "blockUnsubscribe": {
+     "$ref": "#/components/messages/blockUnsubscribe"
+    },
+    "blockNotification": {
+     "$ref": "#/components/messages/blockNotification"
+    },
+    "logsSubscribe": {
+     "$ref": "#/components/messages/logsSubscribe"
+    },
+    "logsUnsubscribe": {
+     "$ref": "#/components/messages/logsUnsubscribe"
+    },
+    "logsNotification": {
+     "$ref": "#/components/messages/logsNotification"
+    },
+    "priceSubscribe": {
+     "$ref": "#/components/messages/priceSubscribe"
+    },
+    "priceUnsubscribe": {
+     "$ref": "#/components/messages/priceUnsubscribe"
+    },
+    "priceNotification": {
+     "$ref": "#/components/messages/priceNotification"
+    },
+    "programSubscribe": {
+     "$ref": "#/components/messages/programSubscribe"
+    },
+    "programUnsubscribe": {
+     "$ref": "#/components/messages/programUnsubscribe"
+    },
+    "programNotification": {
+     "$ref": "#/components/messages/programNotification"
+    },
+    "rootSubscribe": {
+     "$ref": "#/components/messages/rootSubscribe"
+    },
+    "rootUnsubscribe": {
+     "$ref": "#/components/messages/rootUnsubscribe"
+    },
+    "rootNotification": {
+     "$ref": "#/components/messages/rootNotification"
+    },
+    "signatureSubscribe": {
+     "$ref": "#/components/messages/signatureSubscribe"
+    },
+    "signatureUnsubscribe": {
+     "$ref": "#/components/messages/signatureUnsubscribe"
+    },
+    "signatureNotification": {
+     "$ref": "#/components/messages/signatureNotification"
+    },
+    "slotSubscribe": {
+     "$ref": "#/components/messages/slotSubscribe"
+    },
+    "slotUnsubscribe": {
+     "$ref": "#/components/messages/slotUnsubscribe"
+    },
+    "slotNotification": {
+     "$ref": "#/components/messages/slotNotification"
+    },
+    "slotsUpdatesSubscribe": {
+     "$ref": "#/components/messages/slotsUpdatesSubscribe"
+    },
+    "slotsUpdatesUnsubscribe": {
+     "$ref": "#/components/messages/slotsUpdatesUnsubscribe"
+    },
+    "slotsUpdatesNotification": {
+     "$ref": "#/components/messages/slotsUpdatesNotification"
+    },
+    "subscribed": {
+     "$ref": "#/components/messages/subscribed"
+    },
+    "unsubscribed": {
+     "$ref": "#/components/messages/unsubscribed"
+    },
+    "error": {
+     "$ref": "#/components/messages/error"
+    }
+   },
+   "bindings": {
+    "ws": {
+     "method": "GET"
+    }
+   }
+  }
+ },
+ "operations": {
+  "accountSubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "One account, each time it changes. An account outside the coverage in the guide is acknowledged too, but sends nothing.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/accountSubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/subscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "accountUnsubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Ends a subscription of accountSubscribe.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/accountUnsubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/unsubscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "accountNotification": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The frame accountSubscribe pushes.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/accountNotification"
+    }
+   ]
+  },
+  "blockSubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Every block, or only those that touch one account or program. Always send maxSupportedTransactionVersion 1: with 0, a block that holds a version 1 transaction comes with block null.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/blockSubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/subscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "blockUnsubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Ends a subscription of blockSubscribe.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/blockUnsubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/unsubscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "blockNotification": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The frame blockSubscribe pushes.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/blockNotification"
+    }
+   ]
+  },
+  "logsSubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The logs of every transaction, or of those that mention one address.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/logsSubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/subscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "logsUnsubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Ends a subscription of logsSubscribe.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/logsUnsubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/unsubscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "logsNotification": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The frame logsSubscribe pushes.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/logsNotification"
+    }
+   ]
+  },
+  "priceSubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The price table, or the 1 to 1,000 mints you name: a snapshot first, then the changed rows. It needs a quote plan with price streams.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/priceSubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/subscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "priceUnsubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Ends a subscription of priceSubscribe.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/priceUnsubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/unsubscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "priceNotification": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The frame priceSubscribe pushes.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/priceNotification"
+    }
+   ]
+  },
+  "programSubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The accounts a program owns, each time one changes, through at most 4 filters. It takes the programs in https://carbium.sh/stream-programs.txt and refuses any other with -32010.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/programSubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/subscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "programUnsubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Ends a subscription of programSubscribe.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/programUnsubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/unsubscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "programNotification": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The frame programSubscribe pushes.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/programNotification"
+    }
+   ]
+  },
+  "rootSubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Each new root slot.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/rootSubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/subscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "rootUnsubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Ends a subscription of rootSubscribe.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/rootUnsubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/unsubscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "rootNotification": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The frame rootSubscribe pushes.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/rootNotification"
+    }
+   ]
+  },
+  "signatureSubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "One transaction, once: the server ends the subscription with its one notification. Subscribe before you send the transaction.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/signatureSubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/subscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "signatureUnsubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Ends a subscription of signatureSubscribe.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/signatureUnsubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/unsubscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "signatureNotification": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The frame signatureSubscribe pushes.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/signatureNotification"
+    }
+   ]
+  },
+  "slotSubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Each new slot.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/slotSubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/subscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "slotUnsubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Ends a subscription of slotSubscribe.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/slotUnsubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/unsubscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "slotNotification": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The frame slotSubscribe pushes.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/slotNotification"
+    }
+   ]
+  },
+  "slotsUpdatesSubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Each step in a slot's life, from its first shred to root.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/slotsUpdatesSubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/subscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "slotsUpdatesUnsubscribe": {
+   "action": "send",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "Ends a subscription of slotsUpdatesSubscribe.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/slotsUpdatesUnsubscribe"
+    }
+   ],
+   "reply": {
+    "channel": {
+     "$ref": "#/channels/socket"
+    },
+    "messages": [
+     {
+      "$ref": "#/channels/socket/messages/unsubscribed"
+     },
+     {
+      "$ref": "#/channels/socket/messages/error"
+     }
+    ]
+   }
+  },
+  "slotsUpdatesNotification": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/socket"
+   },
+   "description": "The frame slotsUpdatesSubscribe pushes.",
+   "messages": [
+    {
+     "$ref": "#/channels/socket/messages/slotsUpdatesNotification"
+    }
+   ]
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "header": {
+    "type": "httpApiKey",
+    "in": "header",
+    "name": "x-api-key",
+    "description": "Your service key, from any client that can set headers."
+   },
+   "subprotocol": {
+    "type": "httpApiKey",
+    "in": "header",
+    "name": "Sec-WebSocket-Protocol",
+    "description": "For a browser, which cannot set headers: offer two subprotocols, carbium and api-key.<KEY>, with the key last. The server answers with carbium."
+   },
+   "query": {
+    "type": "httpApiKey",
+    "in": "query",
+    "name": "api-key",
+    "description": "For a client that takes only a URL, such as web3.js or Kit: wss://services.carbium.sh/?api-key=<KEY>. A URL lands in logs, so prefer one of the other two."
+   }
+  },
+  "messages": {
+   "accountSubscribe": {
+    "name": "accountSubscribe",
+    "title": "accountSubscribe",
+    "summary": "One account, each time it changes. An account outside the coverage in the guide is acknowledged too, but sends nothing.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "AccountSubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "accountSubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "title": "pubkey",
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Base58"
+          }
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "commitment": {
+           "$ref": "#/components/schemas/Commitment"
+          },
+          "encoding": {
+           "anyOf": [
+            {
+             "$ref": "#/components/schemas/Encoding"
+            },
+            {
+             "type": "string",
+             "const": "binary"
+            }
+           ]
+          },
+          "dataSlice": {
+           "$ref": "#/components/schemas/DataSlice"
+          }
+         },
+         "title": "AccountSubscribeConfig"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "accountSubscribe",
+       "params": [
+        "SysvarC1ock11111111111111111111111111111111",
+        {
+         "encoding": "base64",
+         "commitment": "finalized"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "accountUnsubscribe": {
+    "name": "accountUnsubscribe",
+    "title": "accountUnsubscribe",
+    "summary": "Ends a subscription of accountSubscribe.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "AccountUnsubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "accountUnsubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "type": "integer",
+         "title": "subscription"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 1
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "accountUnsubscribe",
+       "params": [
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "accountNotification": {
+    "name": "accountNotification",
+    "title": "accountNotification",
+    "summary": "The frame accountSubscribe pushes.",
+    "payload": {
+     "title": "AccountNotificationFrame",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "method": {
+       "type": "string",
+       "const": "accountNotification"
+      },
+      "params": {
+       "title": "AccountNotificationParams",
+       "type": "object",
+       "properties": {
+        "subscription": {
+         "type": "integer"
+        },
+        "result": {
+         "$ref": "#/components/schemas/WithContext_AccountInfo"
+        }
+       },
+       "required": [
+        "subscription",
+        "result"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "method": "accountNotification",
+       "params": {
+        "subscription": 719,
+        "result": {
+         "context": {
+          "slot": 486599477
+         },
+         "value": {
+          "lamports": 1169280,
+          "data": [
+           "NesAHQAAAABGeTBrAAAAAGYEAAAAAAAAZwQAAAAAAACVBjFrAAAAAA==",
+           "base64"
+          ],
+          "owner": "Sysvar1111111111111111111111111111111111111",
+          "executable": false,
+          "rentEpoch": 18446744073709551615,
+          "space": 40
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "blockSubscribe": {
+    "name": "blockSubscribe",
+    "title": "blockSubscribe",
+    "summary": "Every block, or only those that touch one account or program. Always send maxSupportedTransactionVersion 1: with 0, a block that holds a version 1 transaction comes with block null.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "BlockSubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "blockSubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "title": "BlockSubscribeFilter",
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/BlockFilter"
+          }
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "commitment": {
+           "$ref": "#/components/schemas/SettledCommitment"
+          },
+          "encoding": {
+           "$ref": "#/components/schemas/BlockEncoding"
+          },
+          "transactionDetails": {
+           "$ref": "#/components/schemas/BlockSubscribeDetails"
+          },
+          "showRewards": {
+           "type": "boolean"
+          },
+          "maxSupportedTransactionVersion": {
+           "type": "number"
+          }
+         },
+         "title": "BlockSubscribeConfig"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "blockSubscribe",
+       "params": [
+        "all",
+        {
+         "encoding": "base64",
+         "transactionDetails": "signatures",
+         "maxSupportedTransactionVersion": 1
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "blockUnsubscribe": {
+    "name": "blockUnsubscribe",
+    "title": "blockUnsubscribe",
+    "summary": "Ends a subscription of blockSubscribe.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "BlockUnsubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "blockUnsubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "type": "integer",
+         "title": "subscription"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 1
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "blockUnsubscribe",
+       "params": [
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "blockNotification": {
+    "name": "blockNotification",
+    "title": "blockNotification",
+    "summary": "The frame blockSubscribe pushes.",
+    "payload": {
+     "title": "BlockNotificationFrame",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "method": {
+       "type": "string",
+       "const": "blockNotification"
+      },
+      "params": {
+       "title": "BlockNotificationParams",
+       "type": "object",
+       "properties": {
+        "subscription": {
+         "type": "integer"
+        },
+        "result": {
+         "$ref": "#/components/schemas/WithContext_BlockNotification"
+        }
+       },
+       "required": [
+        "subscription",
+        "result"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "method": "blockNotification",
+       "params": {
+        "subscription": 719,
+        "result": {
+         "context": {
+          "slot": 486599482
+         },
+         "value": {
+          "slot": 486599482,
+          "err": null,
+          "block": {
+           "previousBlockhash": "Ef2gxZKiN3su6buPRq5e8adyM55Zo5n366MMGyxCyUwv",
+           "blockhash": "DWqvW6B429qWdugdapHyjPUTwCAjp3m3SfUyECE5wBrm",
+           "parentSlot": 486599481,
+           "signatures": [
+            "2PUkpU9Poduux9pzZWGPZAypSo7GCDFZELREQ6e9H78g8WM4XmCUbxNEmGrY41ZUoNcRR7aC1yXSxDrrryjCp9Eu",
+            "2QvCojxdxHPyaZ3x2TuNzxb82ZGs2hHNkSJDUSHboVoWdLH6YxdEuREsMCHfGhTBb2V8L6KrmK5o3cv9KsTBjTR4"
+           ],
+           "rewards": [
+            {
+             "pubkey": "FH9xcL7Fqkreq1wSkn2Vf7AfnMEyo2KK7QX32LTFndt6",
+             "lamports": 8624077,
+             "postBalance": 50053945317,
+             "rewardType": "Fee",
+             "commission": null
+            }
+           ],
+           "blockTime": 1798375062,
+           "blockHeight": 464598800
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "logsSubscribe": {
+    "name": "logsSubscribe",
+    "title": "logsSubscribe",
+    "summary": "The logs of every transaction, or of those that mention one address.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "LogsSubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "logsSubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "title": "LogsSubscribeFilter",
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/LogsFilter"
+          }
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "commitment": {
+           "$ref": "#/components/schemas/Commitment"
+          }
+         },
+         "title": "LogsSubscribeConfig"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "logsSubscribe",
+       "params": [
+        "all"
+       ]
+      }
+     }
+    ]
+   },
+   "logsUnsubscribe": {
+    "name": "logsUnsubscribe",
+    "title": "logsUnsubscribe",
+    "summary": "Ends a subscription of logsSubscribe.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "LogsUnsubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "logsUnsubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "type": "integer",
+         "title": "subscription"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 1
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "logsUnsubscribe",
+       "params": [
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "logsNotification": {
+    "name": "logsNotification",
+    "title": "logsNotification",
+    "summary": "The frame logsSubscribe pushes.",
+    "payload": {
+     "title": "LogsNotificationFrame",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "method": {
+       "type": "string",
+       "const": "logsNotification"
+      },
+      "params": {
+       "title": "LogsNotificationParams",
+       "type": "object",
+       "properties": {
+        "subscription": {
+         "type": "integer"
+        },
+        "result": {
+         "$ref": "#/components/schemas/WithContext_LogsNotification"
+        }
+       },
+       "required": [
+        "subscription",
+        "result"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "method": "logsNotification",
+       "params": {
+        "subscription": 719,
+        "result": {
+         "context": {
+          "slot": 486599479
+         },
+         "value": {
+          "signature": "KYxbvAvaSSqwi2UVd3ECxVE3yFXj2vbVdwvdusygr4nsCZW4RnxWrBUnpdfpBMZUm5vX2EC7ij1kmQL2gsKhk1X",
+          "err": {
+           "InstructionError": [
+            2,
+            {
+             "Custom": 100
+            }
+           ]
+          },
+          "logs": [
+           "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+           "Program ComputeBudget111111111111111111111111111111 success",
+           "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+           "Program ComputeBudget111111111111111111111111111111 success",
+           "Program 2rRZuxmWpzGY5XxnrgfqnhubtBWCQqpEbf9B4e5Lwh8X invoke [1]",
+           "Program 2rRZuxmWpzGY5XxnrgfqnhubtBWCQqpEbf9B4e5Lwh8X consumed 395 of 141130 compute units",
+           "Program 2rRZuxmWpzGY5XxnrgfqnhubtBWCQqpEbf9B4e5Lwh8X failed: custom program error: 0x64"
+          ]
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "priceSubscribe": {
+    "name": "priceSubscribe",
+    "title": "priceSubscribe",
+    "summary": "The price table, or the 1 to 1,000 mints you name: a snapshot first, then the changed rows. It needs a quote plan with price streams.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "PriceSubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "priceSubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "type": "object",
+         "properties": {
+          "mints": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Base58"
+           }
+          }
+         },
+         "required": [
+          "mints"
+         ],
+         "title": "PriceSubscribeFilter"
+        }
+       ],
+       "minItems": 0,
+       "maxItems": 1
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "priceSubscribe",
+       "params": [
+        {
+         "mints": [
+          "So11111111111111111111111111111111111111112",
+          "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "priceUnsubscribe": {
+    "name": "priceUnsubscribe",
+    "title": "priceUnsubscribe",
+    "summary": "Ends a subscription of priceSubscribe.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "PriceUnsubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "priceUnsubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "type": "integer",
+         "title": "subscription"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 1
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "priceUnsubscribe",
+       "params": [
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "priceNotification": {
+    "name": "priceNotification",
+    "title": "priceNotification",
+    "summary": "The frame priceSubscribe pushes.",
+    "payload": {
+     "title": "PriceNotificationFrame",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "method": {
+       "type": "string",
+       "const": "priceNotification"
+      },
+      "params": {
+       "title": "PriceNotificationParams",
+       "type": "object",
+       "properties": {
+        "subscription": {
+         "type": "integer"
+        },
+        "result": {
+         "$ref": "#/components/schemas/PriceNotification"
+        }
+       },
+       "required": [
+        "subscription",
+        "result"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "method": "priceNotification",
+       "params": {
+        "subscription": 719,
+        "result": {
+         "snapshot": true,
+         "solUsd": 60.367968,
+         "builtUnix": 1798375042,
+         "priced": 9860,
+         "stale": 49,
+         "noroute": 354,
+         "total": 9909,
+         "rows": [
+          [
+           "So11111111111111111111111111111111111111112",
+           60.35,
+           307831093,
+           "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+          ]
+         ]
+        }
+       }
+      }
+     }
+    ]
+   },
+   "programSubscribe": {
+    "name": "programSubscribe",
+    "title": "programSubscribe",
+    "summary": "The accounts a program owns, each time one changes, through at most 4 filters. It takes the programs in https://carbium.sh/stream-programs.txt and refuses any other with -32010.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "ProgramSubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "programSubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "title": "programId",
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Base58"
+          }
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "commitment": {
+           "$ref": "#/components/schemas/Commitment"
+          },
+          "encoding": {
+           "$ref": "#/components/schemas/Encoding"
+          },
+          "dataSlice": {
+           "$ref": "#/components/schemas/DataSlice"
+          },
+          "filters": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ProgramSubscribeFilter"
+           }
+          }
+         },
+         "title": "ProgramSubscribeConfig"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "programSubscribe",
+       "params": [
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        {
+         "encoding": "base64"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "programUnsubscribe": {
+    "name": "programUnsubscribe",
+    "title": "programUnsubscribe",
+    "summary": "Ends a subscription of programSubscribe.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "ProgramUnsubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "programUnsubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "type": "integer",
+         "title": "subscription"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 1
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "programUnsubscribe",
+       "params": [
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "programNotification": {
+    "name": "programNotification",
+    "title": "programNotification",
+    "summary": "The frame programSubscribe pushes.",
+    "payload": {
+     "title": "ProgramNotificationFrame",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "method": {
+       "type": "string",
+       "const": "programNotification"
+      },
+      "params": {
+       "title": "ProgramNotificationParams",
+       "type": "object",
+       "properties": {
+        "subscription": {
+         "type": "integer"
+        },
+        "result": {
+         "$ref": "#/components/schemas/WithContext_KeyedAccount"
+        }
+       },
+       "required": [
+        "subscription",
+        "result"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "method": "programNotification",
+       "params": {
+        "subscription": 719,
+        "result": {
+         "context": {
+          "slot": 486601814
+         },
+         "value": {
+          "pubkey": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "account": {
+           "lamports": 564857690633,
+           "data": [
+            "AQAAAJj+huiNm+Lqi8HMpIeLKYjCQPUrhCS/tA7Rot3LXhmb4Dpfrp50GwAGAQEAAABicKqKWcWUBbRShshncubNEm6bil06OFNtN/e0FOi2Zw==",
+            "base64"
+           ],
+           "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+           "executable": false,
+           "rentEpoch": 18446744073709551615,
+           "space": 82
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "rootSubscribe": {
+    "name": "rootSubscribe",
+    "title": "rootSubscribe",
+    "summary": "Each new root slot.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "RootSubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "rootSubscribe"
+      },
+      "params": {
+       "type": "array",
+       "maxItems": 0
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "rootSubscribe"
+      }
+     }
+    ]
+   },
+   "rootUnsubscribe": {
+    "name": "rootUnsubscribe",
+    "title": "rootUnsubscribe",
+    "summary": "Ends a subscription of rootSubscribe.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "RootUnsubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "rootUnsubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "type": "integer",
+         "title": "subscription"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 1
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "rootUnsubscribe",
+       "params": [
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "rootNotification": {
+    "name": "rootNotification",
+    "title": "rootNotification",
+    "summary": "The frame rootSubscribe pushes.",
+    "payload": {
+     "title": "RootNotificationFrame",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "method": {
+       "type": "string",
+       "const": "rootNotification"
+      },
+      "params": {
+       "title": "RootNotificationParams",
+       "type": "object",
+       "properties": {
+        "subscription": {
+         "type": "integer"
+        },
+        "result": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "subscription",
+        "result"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "method": "rootNotification",
+       "params": {
+        "subscription": 719,
+        "result": 486599475
+       }
+      }
+     }
+    ]
+   },
+   "signatureSubscribe": {
+    "name": "signatureSubscribe",
+    "title": "signatureSubscribe",
+    "summary": "One transaction, once: the server ends the subscription with its one notification. Subscribe before you send the transaction.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "SignatureSubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "signatureSubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "title": "signature",
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Base58"
+          }
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "commitment": {
+           "$ref": "#/components/schemas/Commitment"
+          }
+         },
+         "title": "SignatureSubscribeConfig"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "signatureSubscribe",
+       "params": [
+        "KYxbvAvaSSqwi2UVd3ECxVE3yFXj2vbVdwvdusygr4nsCZW4RnxWrBUnpdfpBMZUm5vX2EC7ij1kmQL2gsKhk1X",
+        {
+         "commitment": "finalized"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "signatureUnsubscribe": {
+    "name": "signatureUnsubscribe",
+    "title": "signatureUnsubscribe",
+    "summary": "Ends a subscription of signatureSubscribe.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "SignatureUnsubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "signatureUnsubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "type": "integer",
+         "title": "subscription"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 1
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "signatureUnsubscribe",
+       "params": [
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "signatureNotification": {
+    "name": "signatureNotification",
+    "title": "signatureNotification",
+    "summary": "The frame signatureSubscribe pushes.",
+    "payload": {
+     "title": "SignatureNotificationFrame",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "method": {
+       "type": "string",
+       "const": "signatureNotification"
+      },
+      "params": {
+       "title": "SignatureNotificationParams",
+       "type": "object",
+       "properties": {
+        "subscription": {
+         "type": "integer"
+        },
+        "result": {
+         "$ref": "#/components/schemas/WithContext_SignatureNotification"
+        }
+       },
+       "required": [
+        "subscription",
+        "result"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "method": "signatureNotification",
+       "params": {
+        "subscription": 719,
+        "result": {
+         "context": {
+          "slot": 486599479
+         },
+         "value": {
+          "err": null
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "slotSubscribe": {
+    "name": "slotSubscribe",
+    "title": "slotSubscribe",
+    "summary": "Each new slot.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "SlotSubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "slotSubscribe"
+      },
+      "params": {
+       "type": "array",
+       "maxItems": 0
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "slotSubscribe"
+      }
+     }
+    ]
+   },
+   "slotUnsubscribe": {
+    "name": "slotUnsubscribe",
+    "title": "slotUnsubscribe",
+    "summary": "Ends a subscription of slotSubscribe.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "SlotUnsubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "slotUnsubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "type": "integer",
+         "title": "subscription"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 1
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "slotUnsubscribe",
+       "params": [
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "slotNotification": {
+    "name": "slotNotification",
+    "title": "slotNotification",
+    "summary": "The frame slotSubscribe pushes.",
+    "payload": {
+     "title": "SlotNotificationFrame",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "method": {
+       "type": "string",
+       "const": "slotNotification"
+      },
+      "params": {
+       "title": "SlotNotificationParams",
+       "type": "object",
+       "properties": {
+        "subscription": {
+         "type": "integer"
+        },
+        "result": {
+         "type": "object",
+         "properties": {
+          "slot": {
+           "type": "number"
+          },
+          "parent": {
+           "type": "number"
+          },
+          "root": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "slot",
+          "parent",
+          "root"
+         ],
+         "title": "SlotNotificationResult"
+        }
+       },
+       "required": [
+        "subscription",
+        "result"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "method": "slotNotification",
+       "params": {
+        "subscription": 719,
+        "result": {
+         "slot": 486599476,
+         "parent": 486599475,
+         "root": 486599474
+        }
+       }
+      }
+     }
+    ]
+   },
+   "slotsUpdatesSubscribe": {
+    "name": "slotsUpdatesSubscribe",
+    "title": "slotsUpdatesSubscribe",
+    "summary": "Each step in a slot's life, from its first shred to root.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "SlotsUpdatesSubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "slotsUpdatesSubscribe"
+      },
+      "params": {
+       "type": "array",
+       "maxItems": 0
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "slotsUpdatesSubscribe"
+      }
+     }
+    ]
+   },
+   "slotsUpdatesUnsubscribe": {
+    "name": "slotsUpdatesUnsubscribe",
+    "title": "slotsUpdatesUnsubscribe",
+    "summary": "Ends a subscription of slotsUpdatesSubscribe.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "SlotsUpdatesUnsubscribe",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "method": {
+       "type": "string",
+       "const": "slotsUpdatesUnsubscribe"
+      },
+      "params": {
+       "type": "array",
+       "items": [
+        {
+         "type": "integer",
+         "title": "subscription"
+        }
+       ],
+       "minItems": 1,
+       "maxItems": 1
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "id",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "method": "slotsUpdatesUnsubscribe",
+       "params": [
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "slotsUpdatesNotification": {
+    "name": "slotsUpdatesNotification",
+    "title": "slotsUpdatesNotification",
+    "summary": "The frame slotsUpdatesSubscribe pushes.",
+    "payload": {
+     "title": "SlotsUpdatesNotificationFrame",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "method": {
+       "type": "string",
+       "const": "slotsUpdatesNotification"
+      },
+      "params": {
+       "title": "SlotsUpdatesNotificationParams",
+       "type": "object",
+       "properties": {
+        "subscription": {
+         "type": "integer"
+        },
+        "result": {
+         "type": "object",
+         "properties": {
+          "type": {
+           "type": "string"
+          },
+          "slot": {
+           "type": "number"
+          },
+          "timestamp": {
+           "type": "number"
+          },
+          "parent": {
+           "type": "number"
+          },
+          "stats": {
+           "$ref": "#/components/schemas/Record_string_number"
+          },
+          "err": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "type",
+          "slot",
+          "timestamp"
+         ],
+         "title": "SlotsUpdatesNotificationResult"
+        }
+       },
+       "required": [
+        "subscription",
+        "result"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "method",
+      "params"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "method": "slotsUpdatesNotification",
+       "params": {
+        "subscription": 719,
+        "result": {
+         "type": "firstShredReceived",
+         "slot": 486599478,
+         "timestamp": 1798375061781
+        }
+       }
+      }
+     }
+    ]
+   },
+   "subscribed": {
+    "name": "subscribed",
+    "title": "subscribed",
+    "summary": "The subscription id. It always comes before the first notification that carries it.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "Subscribed",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "result": {
+       "type": "integer"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "result",
+      "id"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "result": 719,
+       "id": 1
+      }
+     }
+    ]
+   },
+   "unsubscribed": {
+    "name": "unsubscribed",
+    "title": "unsubscribed",
+    "summary": "true when the subscription ended, false for an id this socket does not hold. signatureUnsubscribe answers an error for such an id.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "Unsubscribed",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "result": {
+       "type": "boolean"
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "result",
+      "id"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "result": true,
+       "id": 1
+      }
+     }
+    ]
+   },
+   "error": {
+    "name": "error",
+    "title": "error",
+    "summary": "A refusal. Read error.data.reason first where it is present, then the code.",
+    "description": "-32005: wait retryAfterMs, or 1 to 5 seconds where it is not given, and send it again; when a cap is reached (SLOT_CAP_EXCEEDED, or all price streams in use) end a subscription first. -32002: the credits are used up. -32001: the key may not do this. -32050: the account has no quote plan with price streams. -32010: the program is outside the coverage. -32601: the socket does not serve the method. -32602: the params are wrong; from signatureUnsubscribe it says that the subscription is already over, which is no fault. -32600: the frame is not a request; its id comes back null when it could not be read.",
+    "correlationId": {
+     "location": "$message.payload#/id"
+    },
+    "payload": {
+     "title": "ErrorReply",
+     "type": "object",
+     "properties": {
+      "jsonrpc": {
+       "type": "string",
+       "const": "2.0"
+      },
+      "error": {
+       "title": "ErrorDetail",
+       "type": "object",
+       "properties": {
+        "code": {
+         "type": "integer"
+        },
+        "message": {
+         "type": "string"
+        },
+        "data": {
+         "title": "ErrorData",
+         "type": "object",
+         "properties": {
+          "reason": {
+           "type": "string"
+          },
+          "retryable": {
+           "type": "boolean"
+          },
+          "retryAfterMs": {
+           "type": "integer"
+          }
+         },
+         "required": []
+        }
+       },
+       "required": [
+        "code",
+        "message"
+       ]
+      },
+      "id": {
+       "type": [
+        "integer",
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "jsonrpc",
+      "error",
+      "id"
+     ]
+    },
+    "examples": [
+     {
+      "payload": {
+       "jsonrpc": "2.0",
+       "error": {
+        "code": -32010,
+        "message": "filter not in v1 coverage; request provisioning",
+        "data": {
+         "reason": "PROGRAM_NOT_PROVISIONED",
+         "retryable": false
+        }
+       },
+       "id": 1
+      }
+     }
+    ]
+   }
+  },
+  "schemas": {
+   "AccountDataEncoding": {
+    "anyOf": [
+     {
+      "$ref": "#/components/schemas/BinaryEncoding"
+     },
+     {
+      "type": "string",
+      "const": "base64+zstd"
+     }
+    ]
+   },
+   "AccountInfo": {
+    "type": "object",
+    "properties": {
+     "lamports": {
+      "type": "number"
+     },
+     "owner": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "data": {
+      "$ref": "#/components/schemas/EncodedData"
+     },
+     "executable": {
+      "type": "boolean"
+     },
+     "rentEpoch": {
+      "type": "number"
+     },
+     "space": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "lamports",
+     "owner",
+     "data",
+     "executable",
+     "rentEpoch"
+    ]
+   },
+   "AccountKeySource": {
+    "type": "string",
+    "enum": [
+     "transaction",
+     "lookupTable"
+    ]
+   },
+   "Base58": {
+    "type": "string"
+   },
+   "Base64": {
+    "type": "string"
+   },
+   "BinaryEncoding": {
+    "type": "string",
+    "enum": [
+     "base58",
+     "base64"
+    ]
+   },
+   "Block": {
+    "type": "object",
+    "properties": {
+     "blockhash": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "previousBlockhash": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "parentSlot": {
+      "type": "number"
+     },
+     "blockHeight": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "blockTime": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "transactions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "transaction": {
+         "$ref": "#/components/schemas/EncodedTransaction"
+        },
+        "meta": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TransactionMeta"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "version": {
+         "type": [
+          "string",
+          "number"
+         ],
+         "enum": [
+          "legacy",
+          0,
+          1
+         ]
+        }
+       },
+       "required": [
+        "transaction",
+        "meta"
+       ]
+      }
+     },
+     "signatures": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Base58"
+      }
+     },
+     "rewards": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Reward"
+      }
+     },
+     "numRewardPartitions": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "blockhash",
+     "previousBlockhash",
+     "parentSlot",
+     "blockHeight",
+     "blockTime"
+    ]
+   },
+   "BlockEncoding": {
+    "type": "string",
+    "enum": [
+     "json",
+     "base64",
+     "base58"
+    ]
+   },
+   "BlockFilter": {
+    "anyOf": [
+     {
+      "type": "string",
+      "const": "all"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "mentionsAccountOrProgram": {
+        "$ref": "#/components/schemas/Base58"
+       }
+      },
+      "required": [
+       "mentionsAccountOrProgram"
+      ]
+     }
+    ]
+   },
+   "BlockSubscribeDetails": {
+    "type": "string",
+    "enum": [
+     "full",
+     "signatures",
+     "none"
+    ]
+   },
+   "Commitment": {
+    "type": "string",
+    "enum": [
+     "processed",
+     "confirmed",
+     "finalized"
+    ]
+   },
+   "Context": {
+    "type": "object",
+    "properties": {
+     "slot": {
+      "type": "number"
+     },
+     "apiVersion": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "slot"
+    ]
+   },
+   "DataSlice": {
+    "type": "object",
+    "properties": {
+     "offset": {
+      "type": "number"
+     },
+     "length": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "offset",
+     "length"
+    ]
+   },
+   "EncodedData": {
+    "anyOf": [
+     {
+      "type": "array",
+      "minItems": 2,
+      "items": [
+       {
+        "type": "string",
+        "title": "data"
+       },
+       {
+        "$ref": "#/components/schemas/AccountDataEncoding"
+       }
+      ],
+      "maxItems": 2
+     },
+     {
+      "$ref": "#/components/schemas/ParsedData"
+     },
+     {
+      "type": "string"
+     }
+    ]
+   },
+   "EncodedTransaction": {
+    "anyOf": [
+     {
+      "type": "array",
+      "minItems": 2,
+      "items": [
+       {
+        "type": "string",
+        "title": "data"
+       },
+       {
+        "$ref": "#/components/schemas/BinaryEncoding"
+       }
+      ],
+      "maxItems": 2
+     },
+     {
+      "type": "object",
+      "properties": {
+       "signatures": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/Base58"
+        }
+       },
+       "message": {
+        "$ref": "#/components/schemas/Record_string_unknown"
+       }
+      },
+      "required": [
+       "signatures",
+       "message"
+      ]
+     },
+     {
+      "type": "object",
+      "properties": {
+       "signatures": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/Base58"
+        }
+       },
+       "accountKeys": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/TransactionAccountKey"
+        }
+       }
+      },
+      "required": [
+       "signatures",
+       "accountKeys"
+      ]
+     }
+    ]
+   },
+   "Encoding": {
+    "type": "string",
+    "enum": [
+     "base58",
+     "base64",
+     "base64+zstd",
+     "jsonParsed"
+    ]
+   },
+   "InnerInstructions": {
+    "type": "object",
+    "properties": {
+     "index": {
+      "type": "number"
+     },
+     "instructions": {
+      "type": "array",
+      "items": {}
+     }
+    },
+    "required": [
+     "index",
+     "instructions"
+    ]
+   },
+   "KeyedAccount": {
+    "type": "object",
+    "properties": {
+     "pubkey": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "account": {
+      "$ref": "#/components/schemas/AccountInfo"
+     }
+    },
+    "required": [
+     "pubkey",
+     "account"
+    ]
+   },
+   "LoadedAddresses": {
+    "type": "object",
+    "properties": {
+     "writable": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Base58"
+      }
+     },
+     "readonly": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Base58"
+      }
+     }
+    },
+    "required": [
+     "writable",
+     "readonly"
+    ]
+   },
+   "LogsFilter": {
+    "anyOf": [
+     {
+      "type": "string",
+      "const": "all"
+     },
+     {
+      "type": "string",
+      "const": "allWithVotes"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "mentions": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/Base58"
+        },
+        "minItems": 1,
+        "maxItems": 1
+       }
+      },
+      "required": [
+       "mentions"
+      ]
+     }
+    ]
+   },
+   "MemcmpEncoding": {
+    "anyOf": [
+     {
+      "$ref": "#/components/schemas/BinaryEncoding"
+     },
+     {
+      "type": "string",
+      "const": "bytes"
+     }
+    ]
+   },
+   "ParsedData": {
+    "type": "object",
+    "properties": {
+     "program": {
+      "type": "string"
+     },
+     "parsed": {},
+     "space": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "program",
+     "parsed",
+     "space"
+    ]
+   },
+   "PriceNotification": {
+    "type": "object",
+    "properties": {
+     "solUsd": {
+      "type": "number"
+     },
+     "builtUnix": {
+      "type": "number"
+     },
+     "priced": {
+      "type": "number"
+     },
+     "stale": {
+      "type": "number"
+     },
+     "noroute": {
+      "type": "number"
+     },
+     "total": {
+      "type": "number"
+     },
+     "snapshot": {
+      "type": "boolean"
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "minItems": 4,
+       "items": [
+        {
+         "title": "mint",
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Base58"
+          }
+         ]
+        },
+        {
+         "type": [
+          "number",
+          "null"
+         ],
+         "title": "priceUsd"
+        },
+        {
+         "type": [
+          "number",
+          "null"
+         ],
+         "title": "tvlUsd"
+        },
+        {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base58"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "quoteMint"
+        }
+       ],
+       "maxItems": 4
+      }
+     }
+    },
+    "required": [
+     "snapshot",
+     "rows"
+    ]
+   },
+   "ProgramSubscribeFilter": {
+    "anyOf": [
+     {
+      "type": "object",
+      "properties": {
+       "dataSize": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "dataSize"
+      ]
+     },
+     {
+      "type": "object",
+      "properties": {
+       "memcmp": {
+        "type": "object",
+        "properties": {
+         "offset": {
+          "type": "number"
+         },
+         "bytes": {
+          "type": "string"
+         },
+         "encoding": {
+          "$ref": "#/components/schemas/MemcmpEncoding"
+         }
+        },
+        "required": [
+         "offset",
+         "bytes"
+        ]
+       }
+      },
+      "required": [
+       "memcmp"
+      ]
+     }
+    ]
+   },
+   "Record_string_number": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "number"
+    }
+   },
+   "Record_string_unknown": {
+    "type": "object",
+    "additionalProperties": {}
+   },
+   "Reward": {
+    "type": "object",
+    "properties": {
+     "pubkey": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "lamports": {
+      "type": "number"
+     },
+     "postBalance": {
+      "type": "number"
+     },
+     "rewardType": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "commission": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "pubkey",
+     "lamports",
+     "postBalance",
+     "rewardType"
+    ]
+   },
+   "SettledCommitment": {
+    "type": "string",
+    "enum": [
+     "confirmed",
+     "finalized"
+    ]
+   },
+   "TokenAmount": {
+    "type": "object",
+    "properties": {
+     "amount": {
+      "type": "string"
+     },
+     "decimals": {
+      "type": "number"
+     },
+     "uiAmount": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "uiAmountString": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "amount",
+     "decimals",
+     "uiAmount",
+     "uiAmountString"
+    ]
+   },
+   "TokenBalance": {
+    "type": "object",
+    "properties": {
+     "accountIndex": {
+      "type": "number"
+     },
+     "mint": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "owner": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "programId": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "uiTokenAmount": {
+      "$ref": "#/components/schemas/TokenAmount"
+     }
+    },
+    "required": [
+     "accountIndex",
+     "mint",
+     "uiTokenAmount"
+    ]
+   },
+   "TransactionAccountKey": {
+    "type": "object",
+    "properties": {
+     "pubkey": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "signer": {
+      "type": "boolean"
+     },
+     "writable": {
+      "type": "boolean"
+     },
+     "source": {
+      "$ref": "#/components/schemas/AccountKeySource"
+     }
+    },
+    "required": [
+     "pubkey",
+     "signer",
+     "writable",
+     "source"
+    ]
+   },
+   "TransactionError": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "$ref": "#/components/schemas/Record_string_unknown"
+     }
+    ]
+   },
+   "TransactionMeta": {
+    "type": "object",
+    "properties": {
+     "err": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TransactionError"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "fee": {
+      "type": "number"
+     },
+     "preBalances": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     },
+     "postBalances": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     },
+     "innerInstructions": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/InnerInstructions"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "preTokenBalances": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/TokenBalance"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "postTokenBalances": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/TokenBalance"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "logMessages": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "loadedAddresses": {
+      "$ref": "#/components/schemas/LoadedAddresses"
+     },
+     "returnData": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "programId": {
+          "$ref": "#/components/schemas/Base58"
+         },
+         "data": {
+          "type": "array",
+          "minItems": 2,
+          "items": [
+           {
+            "$ref": "#/components/schemas/Base64"
+           },
+           {
+            "type": "string",
+            "const": "base64"
+           }
+          ],
+          "maxItems": 2
+         }
+        },
+        "required": [
+         "programId",
+         "data"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "computeUnitsConsumed": {
+      "type": "number"
+     },
+     "costUnits": {
+      "type": "number"
+     },
+     "rewards": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/Reward"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "Ok": {
+          "type": "null"
+         }
+        },
+        "required": [
+         "Ok"
+        ]
+       },
+       {
+        "type": "object",
+        "properties": {
+         "Err": {
+          "$ref": "#/components/schemas/TransactionError"
+         }
+        },
+        "required": [
+         "Err"
+        ]
+       }
+      ]
+     }
+    },
+    "required": [
+     "err",
+     "fee",
+     "preBalances",
+     "postBalances"
+    ]
+   },
+   "WithContext_AccountInfo": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "$ref": "#/components/schemas/Context"
+     },
+     "value": {
+      "$ref": "#/components/schemas/AccountInfo"
+     }
+    },
+    "required": [
+     "context",
+     "value"
+    ]
+   },
+   "WithContext_BlockNotification": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "$ref": "#/components/schemas/Context"
+     },
+     "value": {
+      "type": "object",
+      "properties": {
+       "slot": {
+        "type": "number"
+       },
+       "err": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/TransactionError"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "block": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Block"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "slot",
+       "err",
+       "block"
+      ]
+     }
+    },
+    "required": [
+     "context",
+     "value"
+    ]
+   },
+   "WithContext_KeyedAccount": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "$ref": "#/components/schemas/Context"
+     },
+     "value": {
+      "$ref": "#/components/schemas/KeyedAccount"
+     }
+    },
+    "required": [
+     "context",
+     "value"
+    ]
+   },
+   "WithContext_LogsNotification": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "$ref": "#/components/schemas/Context"
+     },
+     "value": {
+      "type": "object",
+      "properties": {
+       "signature": {
+        "$ref": "#/components/schemas/Base58"
+       },
+       "err": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/TransactionError"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "logs": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "signature",
+       "err",
+       "logs"
+      ]
+     }
+    },
+    "required": [
+     "context",
+     "value"
+    ]
+   },
+   "WithContext_SignatureNotification": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "$ref": "#/components/schemas/Context"
+     },
+     "value": {
+      "type": "object",
+      "properties": {
+       "err": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/TransactionError"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "err"
+      ]
+     }
+    },
+    "required": [
+     "context",
+     "value"
+    ]
+   }
+  }
+ }
+}

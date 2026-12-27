@@ -187,6 +187,7 @@ const doc = {
     title: 'carbium services JSON-RPC',
     version: json('package.json').version,
     description: 'Every JSON-RPC method served at services.carbium.sh: Solana RPC, DAS, the quote API and the WebSocket subscriptions. Send the API key in the x-api-key header.',
+    contact: { name: 'Carbium', url: 'https://carbium.sh' },
     license: { name: 'MIT' },
     ...(sdkCommit ? { 'x-sdk-commit': sdkCommit } : {}),
   },

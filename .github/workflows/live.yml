@@ -1,6 +1,7 @@
 name: live
-# Calls every cheap HTTPS method once and checks each answer against its result schema in openrpc.json, and compares
-# openapi.json with the file carbium.sh serves. A scheduled run that fails opens an issue.
+# Calls every cheap HTTPS method once and checks each answer against its result schema in openrpc.json, checks one frame
+# of each WebSocket subscription against asyncapi.json, and compares openapi.json with the file carbium.sh serves. A
+# scheduled run that fails opens an issue.
 on:
   schedule:
     - cron: '23 5 * * *'
@@ -17,8 +18,9 @@ jobs:
     # Only in this repository; no pull request ever runs this workflow, so a fork never sees the key.
     if: github.repository == 'carbium-sh/spec'
     runs-on: ubuntu-latest
-    # Above two passes of 64 calls, each cut off at 20 seconds; a run that keeps being told to wait is cut off here.
-    timeout-minutes: 50
+    # Above the limits of its two checks. Those are what cuts a run off: a step that runs out of time has failed, so
+    # it is reported; a job that does is cancelled, which is not.
+    timeout-minutes: 90
     environment: live
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,8 +33,17 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
       # Any non-zero exit fails the run: 1 a mismatch or a method not served, 2 no key, 3 a call still unread after its retry.
+      # Two passes of 64 calls, each cut off at 20 seconds, are 43 minutes; a run that keeps being told to wait ends here.
       - run: node scripts/live-check.mjs
         shell: bash
+        timeout-minutes: 50
+        env:
+          CARBIUM_KEY: ${{ secrets.CARBIUM_KEY }}
+      # The same exit codes; it runs also when the step above failed. Two passes of nine subscriptions, each with three
+      # waits of 30 seconds at most, are 27 minutes.
+      - run: node scripts/live-sockets.mjs
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
         env:
           CARBIUM_KEY: ${{ secrets.CARBIUM_KEY }}
   served:
