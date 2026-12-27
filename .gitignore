@@ -3,6 +3,7 @@
 !/.gitignore
 !/.github/
 !/hooks/
+!/proto/
 !/scripts/
 !/test/
 !/LICENSE

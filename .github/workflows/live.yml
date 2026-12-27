@@ -1,7 +1,7 @@
 name: live
 # Calls every cheap HTTPS method once and checks each answer against its result schema in openrpc.json, checks one frame
-# of each WebSocket subscription against asyncapi.json, and compares openapi.json with the file carbium.sh serves. A
-# scheduled run that fails opens an issue.
+# of each WebSocket subscription against asyncapi.json, and compares openapi.json and quotes.proto with the files
+# carbium.sh serves. A scheduled run that fails opens an issue.
 on:
   schedule:
     - cron: '23 5 * * *'
@@ -47,7 +47,7 @@ jobs:
         env:
           CARBIUM_KEY: ${{ secrets.CARBIUM_KEY }}
   served:
-    # carbium.sh still serves the account API description this repository holds. No key.
+    # carbium.sh still serves the account API description and the gRPC contract this repository holds. No key.
     if: github.repository == 'carbium-sh/spec'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -59,6 +59,11 @@ jobs:
           curl -fsS --retry 3 https://carbium.sh/openapi.json -o served.openapi.json
           node -e "require('node:assert').deepStrictEqual(...['served.openapi.json', 'openapi.json'].map((f) => JSON.parse(require('node:fs').readFileSync(f, 'utf8'))))" \
             || { echo 'carbium.sh/openapi.json differs from openapi.json: copy it here and run pnpm build'; exit 1; }
+      - run: |
+          curl -fsS --retry 3 https://carbium.sh/proto/carbium/quotes/v1/quotes.proto -o served.quotes.proto
+          cmp served.quotes.proto proto/carbium/quotes/v1/quotes.proto \
+            || { echo 'the served quotes.proto differs from proto/carbium/quotes/v1/quotes.proto: copy it here'; exit 1; }
+        if: ${{ !cancelled() }}
   report:
     # A scheduled run that failed opens one issue, or adds to the one already open. No key.
     needs: [live, served]

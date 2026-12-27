@@ -12,6 +12,7 @@ Get a free key at [carbium.sh](https://carbium.sh). [API docs](https://carbium.s
 | [examples.json](examples.json) | One example params value per method, and one example frame per subscription. A value in angle brackets is a placeholder to replace. |
 | [carbium.postman_collection.json](carbium.postman_collection.json) | A Postman collection: one request per RPC, DAS and quote method, and one per account API call. |
 | [openapi.json](openapi.json) | A copy of the account API description served at [carbium.sh/openapi.json](https://carbium.sh/openapi.json), which the collection is built from. |
+| [quotes.proto](proto/carbium/quotes/v1/quotes.proto) | The gRPC contract of quote, swap, prices and health at `services.carbium.sh:2053`, a copy of the file served at [carbium.sh](https://carbium.sh/proto/carbium/quotes/v1/quotes.proto). |
 
 ## Use it
 
@@ -50,7 +51,7 @@ node --test
 
 The tests check that the document is valid OpenRPC, that it lists exactly the names in `served.json`, that each method's example params fit their schemas, that no schema name depends on where the build ran, and one wording rule for our own text. For `asyncapi.json` they check that it fits the official AsyncAPI 3.0.0 schema, that it is exactly what the builder writes, that it has three operations per served subscription, and that every example fits its message. For the collection they check that it is exactly what the builder writes, that it has one request per served method and per account API operation, that every call that changes the account sits in its own folder, that no key ships in it, and that every JSON-RPC request passes in the Postman runtime against a local stand-in server.
 
-CI also rebuilds the three generated files from the SDK commit named in `info.x-sdk-commit` and fails if they differ from the committed ones. A daily run compares `openapi.json` with the file carbium.sh serves and runs both live checks; when it fails it opens an issue here.
+CI also rebuilds the three generated files from the SDK commit named in `info.x-sdk-commit` and fails if they differ from the committed ones. A daily run compares `openapi.json` and `quotes.proto` with the files carbium.sh serves and runs both live checks; when it fails it opens an issue here.
 
 The live check calls each HTTPS method in `openrpc.json` once and checks the answer against that method's result schema. A 503 whose `Retry-After` is a number of seconds is asked again after that wait (1 to 30 seconds), up to four asks per call. It skips five methods that send, need a transaction or scan heavily, and the swap call only builds an unsigned transaction for a public address. Run it with `CARBIUM_KEY=<your c_serv_ key> node scripts/live-check.mjs`: it makes one call a second and prints a line for each call that did not match. It exits 0 only when every call matched, 1 on a mismatch or a method the services do not serve, and 3 when any call is still UNREAD after its one retry. UNREAD means the call was refused (a rate limit, no credits, a server error or a JSON-RPC error), timed out, or waited on a value an earlier call did not give, so its shape was not checked.
 
