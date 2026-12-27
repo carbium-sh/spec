@@ -11,7 +11,7 @@
   "license": {
    "name": "MIT"
   },
-  "x-sdk-commit": "8687de52dd132819a31bda5b1cb12dc17e5da10f"
+  "x-sdk-commit": "83febc7f3b41154db3432b1a4dffc72a448441f6"
  },
  "servers": [
   {
@@ -3692,6 +3692,9 @@
       "anyOf": [
        {
         "$ref": "#/components/schemas/Base58"
+       },
+       {
+        "$ref": "#/components/schemas/SwapSponsor"
        },
        {
         "type": "null"
@@ -7378,6 +7381,25 @@
      },
      "gaslessReimburseLamports": {
       "type": "string"
+     },
+     "repaid": {
+      "type": "boolean",
+      "const": false
+     },
+     "networkFeeLamports": {
+      "type": "string"
+     },
+     "lendLamports": {
+      "type": "string"
+     },
+     "payerMaxLamports": {
+      "type": "string"
+     },
+     "payerAccounts": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SwapPayerAccount"
+      }
      }
     },
     "required": [
@@ -7413,6 +7435,9 @@
         "$ref": "#/components/schemas/Base58"
        },
        {
+        "$ref": "#/components/schemas/SwapSponsor"
+       },
+       {
         "type": "null"
        }
       ]
@@ -7422,6 +7447,46 @@
      "quote_id",
      "user_pubkey"
     ]
+   },
+   "SwapPayerAccount": {
+    "type": "object",
+    "properties": {
+     "address": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "owner": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "mint": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "lamports": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "address",
+     "owner",
+     "mint",
+     "lamports"
+    ]
+   },
+   "SwapSponsor": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "$ref": "#/components/schemas/Base58"
+     },
+     "repaid": {
+      "type": "boolean",
+      "const": false
+     }
+    },
+    "required": [
+     "key",
+     "repaid"
+    ],
+    "additionalProperties": false
    },
    "TokenAccountsFilter": {
     "anyOf": [

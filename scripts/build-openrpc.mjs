@@ -136,6 +136,9 @@ function example(method, params, value, byName = false) {
 
 const rpcTypes = load('rpc/types.ts', 'RpcMethods')
 const wsTypes = load('ws.ts', 'SubscriptionMethods')
+// fee_payer also takes an object, which the SDK sends through swapSponsored alone: its SwapParams stays the plain key.
+defs.SwapSponsor = { type: 'object', properties: { key: { $ref: '#/components/schemas/Base58' }, repaid: { type: 'boolean', const: false } }, required: ['key', 'repaid'], additionalProperties: false }
+defs.SwapParams.properties.fee_payer.anyOf.splice(1, 0, { $ref: '#/components/schemas/SwapSponsor' })
 const methods = []
 
 for (const name of served.rpc) {
