@@ -3259,7 +3259,7 @@
           }
          }
         },
-        "description": "Request: {name, scope}, both optional: name up to 48 characters, scope a list of rpc, ws, grpc, quote and das (rpc, ws, grpc and das when left out; quote needs the Quote module). Answers: {key_id, prefix, raw_key, name}: the key's value, shown here once and mailed to the account's email address when it has one. 409 at your plan's count of service keys, or for quote without the module."
+        "description": "Request: {name, scope}, both optional: name up to 48 characters, scope a list of rpc, ws, grpc, quote and das (rpc, ws, grpc and das when left out; quote needs the Quote module). Not safe to repeat: each call makes another key. After a lost answer read GET /v1/keys first. Answers: {key_id, prefix, raw_key, name}: the key's value, shown here once and mailed to the account's email address when it has one. 409 at your plan's count of service keys, or for quote without the module."
        }
       },
       {
@@ -3285,7 +3285,7 @@
           }
          ]
         },
-        "description": "Request: none. Answers: {prefix, raw_key}: a new value for the same key, mailed like a new key's; the old one is refused at once."
+        "description": "Request: none. Not safe to repeat: each call makes a new value and ends the one before. Answers: {prefix, raw_key}: a new value for the same key, mailed like a new key's; the old one is refused at once."
        }
       },
       {
@@ -3543,7 +3543,12 @@
        "name": "POST /v1/webhooks",
        "request": {
         "method": "POST",
-        "header": [],
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
         "url": {
          "raw": "{{accountUrl}}/v1/webhooks",
          "host": [
@@ -3555,14 +3560,28 @@
          ],
          "variable": []
         },
-        "description": "Request: the create fields. Answers: {webhook, secret}: the signing secret, shown here once."
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"key_id\": 12,\n  \"url\": \"https://hooks.example.com/in\",\n  \"addresses\": [\n    \"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\"\n  ],\n  \"name\": \"deposits\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
+        },
+        "description": "Request: the create fields. Not safe to repeat: each call makes another webhook, for the same url too. After a lost answer read GET /v1/webhooks first. Answers: {webhook, secret}: the signing secret, shown here once."
        }
       },
       {
        "name": "PATCH /v1/webhooks/{id}",
        "request": {
         "method": "PATCH",
-        "header": [],
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
         "url": {
          "raw": "{{accountUrl}}/v1/webhooks/:id",
          "host": [
@@ -3579,6 +3598,15 @@
            "value": ""
           }
          ]
+        },
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"status\": \"paused\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
         },
         "description": "Request: any create field, status. Answers: the webhook."
        }
@@ -3631,7 +3659,7 @@
           }
          ]
         },
-        "description": "Request: none. Answers: {secret, secret_hint, previous_valid_until}."
+        "description": "Request: none. Not safe to repeat: only the secret before the newest one stays valid, for one day. Answers: {secret, secret_hint, previous_valid_until}."
        }
       },
       {
@@ -3657,14 +3685,19 @@
           }
          ]
         },
-        "description": "Request: none. Answers: how one signed test event went."
+        "description": "Request: none. Each call sends another event; one that is delivered costs 1 credit. Answers: how one signed test event went."
        }
       },
       {
        "name": "DELETE /v1/account",
        "request": {
         "method": "DELETE",
-        "header": [],
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
         "url": {
          "raw": "{{accountUrl}}/v1/account",
          "host": [
@@ -3676,7 +3709,16 @@
          ],
          "variable": []
         },
-        "description": "Request: {confirm}: exactly \"DELETE\". Answers: {deleted, keys_revoked, renewals_stopped}. Needs a dashboard session: an account API key is refused."
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"confirm\": \"DELETE\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
+        },
+        "description": "Request: {confirm}: exactly \"DELETE\". GET /v1/account/deletion shows first what this ends, and changes nothing. Answers: {deleted, keys_revoked, renewals_stopped}. Needs a dashboard session: an account API key is refused."
        }
       },
       {
@@ -3774,7 +3816,7 @@
           }
          }
         },
-        "description": "Request: {credits, blocks, mint, payer}: credits is your running paid plan's name, blocks 1, 2 or 5 (1 when left out), mint the USDC or USDT mint (USDC when left out), payer the wallet that will sign. A key sends only these; a session can also send {tier} or {module, plan} with months, to buy a plan. Answers: one on-chain payment to make: recipient, amount, reference, expiry, and a ready transaction (tx) when payer is given. From a key any other body is 403 \"an account API key buys credits only: plans and modules are bought in the dashboard\", and over 10 of these in 10 minutes 429 \"too many payment intents\"."
+        "description": "Request: {credits, blocks, mint, payer}: credits is your running paid plan's name, blocks 1, 2 or 5 (1 when left out), mint the USDC or USDT mint (USDC when left out), payer the wallet that will sign. A key sends only these; a session can also send {tier} or {module, plan} with months, to buy a plan. Safe to repeat: the same purchase answers the intent already open, until 5 minutes before it expires. Answers: one on-chain payment to make: recipient, amount, reference, expiry, and a ready transaction (tx) when payer is given. From a key any other body is 403 \"an account API key buys credits only: plans and modules are bought in the dashboard\", and over 10 of these in 10 minutes 429 \"too many payment intents\"."
        }
       },
       {
@@ -3808,7 +3850,7 @@
           }
          }
         },
-        "description": "Request: {name, access, expires_in_days, ip_allow}: name 1 to 48 characters and access \"full\" or \"read\", both required; expires_in_days 30, 90 or 365 (null or left out: no expiry); ip_allow up to 16 addresses or CIDRs (left out: any address). Answers: the new key's record with its raw_key, this once; 409 at 5 live keys, 403 while the account is not active. Needs a dashboard session: an account API key is refused."
+        "description": "Request: {name, access, expires_in_days, ip_allow}: name 1 to 48 characters and access \"full\" or \"read\", both required; expires_in_days 30, 90 or 365 (null or left out: no expiry); ip_allow up to 16 addresses or CIDRs (left out: any address). Not safe to repeat: each call makes another key. After a lost answer read GET /v1/account/api-keys first. Answers: the new key's record with its raw_key, this once; 409 at 5 live keys, 403 while the account is not active. Needs a dashboard session: an account API key is refused."
        }
       },
       {
@@ -3841,7 +3883,12 @@
        "name": "POST /v1/auth/wallet",
        "request": {
         "method": "POST",
-        "header": [],
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
         "url": {
          "raw": "{{accountUrl}}/v1/auth/wallet",
          "host": [
@@ -3854,6 +3901,15 @@
          ],
          "variable": []
         },
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"step\": \"challenge\",\n  \"wallet\": \"<your wallet>\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
+        },
         "description": "Request: {step, wallet}: step \"challenge\" answers a message to sign; step \"verify\" takes nonce_token and signature (and pow on a first sign-in). Answers: {nonce_token, message} for \"challenge\"; {session_token, account} for \"verify\"."
        }
       },
@@ -3861,7 +3917,12 @@
        "name": "POST /v1/login/pin",
        "request": {
         "method": "POST",
-        "header": [],
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
         "url": {
          "raw": "{{accountUrl}}/v1/login/pin",
          "host": [
@@ -3874,6 +3935,15 @@
          ],
          "variable": []
         },
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"email\": \"dev@example.com\",\n  \"pow\": {\n    \"challenge\": \"<challenge>\",\n    \"nonce\": 123456\n  },\n  \"terms_version\": \"November 14, 2026\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
+        },
         "description": "Request: {email, pow, terms_version}: pow from a new GET /v1/signup/challenge on every request, for every address; terms_version from GET /v1/terms. Answers: {pin_token}: a six-digit code is mailed. 400 without a valid pow or the current terms_version; 429 after too many sign-in calls from one IP address; a new address may also get 403 (its network is refused), 429 (too many new accounts from its IP address in 24 hours) or 409 (another request opened the same address first)."
        }
       },
@@ -3881,7 +3951,12 @@
        "name": "POST /v1/login/pin/verify",
        "request": {
         "method": "POST",
-        "header": [],
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
         "url": {
          "raw": "{{accountUrl}}/v1/login/pin/verify",
          "host": [
@@ -3894,6 +3969,15 @@
           "verify"
          ],
          "variable": []
+        },
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"pin_token\": \"<pin_token>\",\n  \"code\": \"123456\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
         },
         "description": "Request: {pin_token, code}. Answers: {session_token, account}."
        }
@@ -3921,7 +4005,12 @@
        "name": "POST /v1/account/link-wallet",
        "request": {
         "method": "POST",
-        "header": [],
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
         "url": {
          "raw": "{{accountUrl}}/v1/account/link-wallet",
          "host": [
@@ -3933,6 +4022,15 @@
           "link-wallet"
          ],
          "variable": []
+        },
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"step\": \"nonce\",\n  \"wallet\": \"<your wallet>\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
         },
         "description": "Request: {step, wallet}: step \"nonce\" answers a message to sign; step \"link\" takes nonce_token and signature. Answers: {nonce_token, message} for \"nonce\"; the account with a new session_token for \"link\" (the old sessions end). Needs a dashboard session: an account API key is refused."
        }
@@ -3967,7 +4065,12 @@
        "name": "POST /v1/billing/checkout",
        "request": {
         "method": "POST",
-        "header": [],
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
         "url": {
          "raw": "{{accountUrl}}/v1/billing/checkout",
          "host": [
@@ -3979,6 +4082,15 @@
           "checkout"
          ],
          "variable": []
+        },
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"tier\": \"dev\",\n  \"recurring\": true\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
         },
         "description": "Request: {tier} for a plan, {module, plan} for a module plan, or {credits: tier, blocks} for credits on your running plan (1, 2 or 5 times its monthly credits at as many times its price, the plan and its term unchanged); recurring for a card subscription. Answers: {url, session_id, amount_minor, currency, recurring, term or credits}: the card checkout page to open. Needs a dashboard session: an account API key is refused."
        }
