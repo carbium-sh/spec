@@ -8,10 +8,6 @@
  "servers": [
   {
    "url": "https://carbium.sh"
-  },
-  {
-   "url": "/",
-   "description": "the dashboard name this file was read from"
   }
  ],
  "components": {
