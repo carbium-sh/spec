@@ -1,7 +1,7 @@
 {
  "openrpc": "1.4.1",
  "info": {
-  "title": "carbium services JSON-RPC",
+  "title": "Carbium Solana JSON-RPC",
   "version": "0.1.0",
   "description": "Every JSON-RPC method served at services.carbium.sh: Solana RPC, DAS, the quote API and the WebSocket subscriptions. Send the API key in the x-api-key header.",
   "contact": {
@@ -11,7 +11,7 @@
   "license": {
    "name": "MIT"
   },
-  "x-sdk-commit": "6e42cde3a3e5cb4b1f56b61290e7c6d88d79fb04"
+  "x-sdk-commit": "8687de52dd132819a31bda5b1cb12dc17e5da10f"
  },
  "servers": [
   {

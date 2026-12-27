@@ -113,7 +113,7 @@ export function build(openrpc = json('openrpc.json'), examples = json('examples.
   return {
     asyncapi: '3.0.0',
     info: {
-      title: 'carbium services WebSocket',
+      title: 'Carbium Solana WebSocket',
       version: openrpc.info.version,
       description: "The WebSocket subscriptions at services.carbium.sh: JSON-RPC 2.0 over one socket. This document describes your client: an operation with action send is a request you send, one with action receive is a frame you get. Wait for each subscribe's reply: its result is the subscription id, and every notification names that id in params.subscription. An id lives as long as its connection, and nothing is replayed after a reconnect. Coverage, limits, handshake refusals and close codes are in the guide.",
       contact: openrpc.info.contact,

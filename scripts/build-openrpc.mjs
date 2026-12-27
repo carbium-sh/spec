@@ -184,7 +184,7 @@ for (const name of served.ws) {
 const doc = {
   openrpc: '1.4.1',
   info: {
-    title: 'carbium services JSON-RPC',
+    title: 'Carbium Solana JSON-RPC',
     version: json('package.json').version,
     description: 'Every JSON-RPC method served at services.carbium.sh: Solana RPC, DAS, the quote API and the WebSocket subscriptions. Send the API key in the x-api-key header.',
     contact: { name: 'Carbium', url: 'https://carbium.sh' },
