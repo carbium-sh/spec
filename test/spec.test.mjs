@@ -85,6 +85,13 @@ test('every method has params, a result and an example that fits its schemas', (
   assert.deepEqual(shapes(doc), [])
 })
 
+test('fee_payer takes a key, null, or a key with repaid false, and no other object', () => {
+  const { schema } = doc.methods.find((m) => m.name === 'swap').params.find((p) => p.name === 'fee_payer'), key = 'So11111111111111111111111111111111111111112'
+  const fits = new Ajv({ strict: false }).compile({ components: doc.components, allOf: [schema] })
+  assert.deepEqual([key, null, { key, repaid: false }].map((v) => fits(v)), [true, true, true])
+  assert.deepEqual([{ key, repaid: true }, { key }, { repaid: false }, { key, repaid: false, x: 1 }, 5].map((v) => fits(v)), [false, false, false, false, false])
+})
+
 // A schema name must come from the SDK's types alone, never from a file position or the build folder.
 const positional = (d) => Object.keys(d.components.schemas).filter((name) => /\d{6,}|structure|def_(?:interface|type|enum|alias)|_ts_\d/.test(name))
 
