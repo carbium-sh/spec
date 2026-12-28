@@ -14,7 +14,7 @@
   "externalDocs": {
    "url": "https://carbium.sh/skill/websocket.md"
   },
-  "x-sdk-commit": "83febc7f3b41154db3432b1a4dffc72a448441f6"
+  "x-sdk-commit": "605fd922daf10f8b72468046e57b96d0a6816b0c"
  },
  "defaultContentType": "application/json",
  "servers": {
