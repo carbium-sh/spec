@@ -15,12 +15,15 @@ Get a free key at [carbium.sh](https://carbium.sh). [API docs](https://carbium.s
 
 ## Use it
 
-Point an OpenRPC or an AsyncAPI tool at the raw file:
+The raw files:
 
 ```
 https://raw.githubusercontent.com/carbium-sh/spec/main/openrpc.json
 https://raw.githubusercontent.com/carbium-sh/spec/main/asyncapi.json
 ```
+
+For types of the JSON-RPC methods take one of [our SDKs](https://carbium.sh/sdk): TypeScript, Python, Rust or Go. An AsyncAPI tool makes
+types from `asyncapi.json`, and an OpenAPI tool types or a client from `openapi.json`.
 
 How to read a method:
 
@@ -31,7 +34,7 @@ How to read a method:
 
 `asyncapi.json` describes your client: an operation with `action: send` is a request you send, one with `action: receive` is a frame you get.
 
-In Postman, import `carbium.postman_collection.json`. Put `serviceKey` (a `c_serv_` key, for the JSON-RPC folder) and `accountKey` (a `c_acct_` key, for the account API folder) in a Postman environment as current values, or in the Postman Vault, so a key does not leave with an exported collection. The file ships with both empty. Each JSON-RPC request has a test that reads the answer, because an unknown method also answers 200. Values in angle brackets are placeholders. Do not run the whole collection: the folder "Changes the account" creates and removes keys and webhooks, and some JSON-RPC calls cost many credits. The WebSocket subscriptions are in `openrpc.json` and `asyncapi.json`.
+In Postman, import `carbium.postman_collection.json`. Put `serviceKey` (a `c_serv_` key, for the JSON-RPC folder) and `accountKey` (a `c_acct_` key, for the account API folder) in a Postman environment as current values, so a key does not leave with an exported collection. The file ships with both empty. Each JSON-RPC request has a test that reads the answer, because an unknown method also answers 200. Values in angle brackets are placeholders. Do not run the whole collection: the folder "Changes the account" creates and removes keys and webhooks, and some JSON-RPC calls cost many credits. The WebSocket subscriptions are in `openrpc.json` and `asyncapi.json`.
 
 Carbon Stream is Yellowstone gRPC: use the upstream Yellowstone proto, and see `served.json` for the filters and calls it serves. The full reference is [carbium.sh/docs](https://carbium.sh/docs).
 

@@ -68,7 +68,7 @@ export function build() {
       name: 'carbium services',
       description: [
         'Every JSON-RPC method served over HTTPS at services.carbium.sh (the WebSocket subscriptions are in openrpc.json) and every account API call on carbium.sh.',
-        'Keys: put serviceKey (a c_serv_ key) and accountKey (a c_acct_ key) in a Postman environment as current values, or in the Postman Vault, so a key never leaves with an exported or shared collection.',
+        'Keys: put serviceKey (a c_serv_ key) and accountKey (a c_acct_ key) in a Postman environment as current values, so a key never leaves with an exported or shared collection.',
         `Do not run the whole collection: the folder "${WRITES}" creates, changes and removes keys and webhooks, and some JSON-RPC calls cost many credits. Send those one at a time.`,
       ].join('\n\n'),
       schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
