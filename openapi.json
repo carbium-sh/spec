@@ -310,6 +310,12 @@
      "status": {
       "type": "string"
      },
+     "status_reason": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
      "per_method_caps": {
       "type": "array",
       "items": {
@@ -362,6 +368,7 @@
      "tier",
      "scope",
      "status",
+     "status_reason",
      "per_method_caps",
      "max_connections",
      "max_inflight",
@@ -1519,6 +1526,42 @@
      "rps"
     ]
    },
+   "usage.QuoteMonth": {
+    "type": "object",
+    "properties": {
+     "used": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "limit": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64"
+     },
+     "added_left": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "resets_at": {
+      "type": "string"
+     },
+     "applies_from": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "used",
+     "limit",
+     "added_left",
+     "resets_at",
+     "applies_from"
+    ]
+   },
    "usage.QuoteUsage": {
     "type": "object",
     "properties": {
@@ -1561,6 +1604,16 @@
         "type": "null"
        }
       ]
+     },
+     "month": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/usage.QuoteMonth"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -1569,7 +1622,8 @@
      "unknown",
      "lines",
      "peak",
-     "plan"
+     "plan",
+     "month"
     ]
    },
    "balance.BalanceView": {
@@ -1894,6 +1948,10 @@
      "credits": {
       "type": "boolean"
      },
+     "quotes": {
+      "type": "integer",
+      "format": "int64"
+     },
      "mint": {
       "type": [
        "string",
@@ -2159,6 +2217,9 @@
      "credits": {
       "type": "string"
      },
+     "quotes": {
+      "type": "string"
+     },
      "blocks": {
       "type": "integer",
       "format": "int64"
@@ -2223,6 +2284,10 @@
       "$ref": "#/components/schemas/billing.TermPreview"
      },
      "credits": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "quotes": {
       "type": "integer",
       "format": "int64"
      }
@@ -2313,6 +2378,10 @@
       "format": "int64"
      },
      "rpm": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "quotes_month": {
       "type": "integer",
       "format": "int64"
      }
@@ -2456,6 +2525,9 @@
      "credits": {
       "type": "string"
      },
+     "quotes": {
+      "type": "string"
+     },
      "blocks": {
       "type": "integer",
       "format": "int64"
@@ -2530,6 +2602,9 @@
       "type": "string"
      },
      "credits": {
+      "type": "string"
+     },
+     "quotes": {
       "type": "string"
      },
      "blocks": {
@@ -3250,7 +3325,7 @@
     "tags": [
      "Service keys"
     ],
-    "summary": "your service keys, oldest first, revoked ones included: key_id, prefix, name, tier, scope, status, per_method_caps, max_connections, max_inflight, ip_allow, created_at, rotated_at, revoked_at. Never a key's value",
+    "summary": "your service keys, oldest first, revoked ones included: key_id, prefix, name, tier, scope, status, per_method_caps, max_connections, max_inflight, ip_allow, status_reason, created_at, rotated_at, revoked_at. Never a key's value",
     "description": "Request: none.",
     "security": [
      {
@@ -3263,7 +3338,7 @@
     "x-scope": "keys:read",
     "responses": {
      "200": {
-      "description": "your service keys, oldest first, revoked ones included: key_id, prefix, name, tier, scope, status, per_method_caps, max_connections, max_inflight, ip_allow, created_at, rotated_at, revoked_at. Never a key's value",
+      "description": "your service keys, oldest first, revoked ones included: key_id, prefix, name, tier, scope, status, per_method_caps, max_connections, max_inflight, ip_allow, status_reason, created_at, rotated_at, revoked_at. Never a key's value",
       "headers": {
        "x-request-id": {
         "$ref": "#/components/headers/RequestId"
@@ -3288,6 +3363,7 @@
            "ws"
           ],
           "status": "active",
+          "status_reason": null,
           "per_method_caps": [],
           "max_connections": null,
           "max_inflight": null,
@@ -5142,7 +5218,7 @@
     "tags": [
      "Usage"
     ],
-    "summary": "{hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, failed_by, refused_by, credits_charged, resp_bytes, p50_ms, p99_ms}], peak, plan}: one line per kind of quote, swap, prices and health call; upstream cquote_usd is a quote in USD, swap_gasless a gasless swap, cq1 the old GET quote path, prices_stream the price stream (prices: opens; wsStreamBytes: bytes sent, credits also in WebSocket usage), \"\" a call stopped before a route. failed is answered but not ok, refused stopped at the door, never both; refusals are counted on a method's \"\" line (refused null elsewhere), refused_by by reason ({\"rate\": 3}). failed_by counts failed calls by reason ({\"lamports_short\": 19}): the code or why error.data gave (where why is pair_unknown and direct_why is below_floor or dust_probe, that direct_why), a word for the error code when it gave none, temporary for any 5xx answer (retry). Calls from before reasons were kept have none, so it can sum to less than failed. With group=key there is one line per day, service key and kind of call, with utc_day and key_id (null: a key rotated or deleted since). p50_ms, p99_ms: ms over answered calls, else null. quote, swap and prices share the plan's rate: peak {rps, at, tried_rps, by_method} is the account's busiest second or null; plan {name, rps}. unknown lists the hours not counted yet; a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s; with group=key each call reads afresh",
+    "summary": "{hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, failed_by, refused_by, credits_charged, resp_bytes, p50_ms, p99_ms}], peak, plan, month}: one line per kind of quote, swap, prices and health call; upstream cquote_usd is a quote in USD, swap_gasless a gasless swap, cq1 the old GET quote path, prices_stream the price stream (prices: opens; wsStreamBytes: bytes sent, credits also in WebSocket usage), \"\" a call stopped before a route. failed is answered but not ok, refused stopped at the door, never both; refusals are counted on a method's \"\" line (refused null elsewhere), refused_by by reason ({\"rate\": 3}). failed_by counts failed calls by reason ({\"lamports_short\": 19}): the code or why error.data gave (where why is pair_unknown and direct_why is below_floor or dust_probe, that direct_why), a word for the error code when it gave none, temporary for any 5xx answer (retry). Calls from before reasons were kept have none, so it can sum to less than failed. With group=key there is one line per day, service key and kind of call, with utc_day and key_id (null: a key rotated or deleted since). p50_ms, p99_ms: ms over answered calls, else null. quote, swap and prices share the plan's rate: peak {rps, at, tried_rps, by_method} is the account's busiest second or null; plan {name, rps}. month {used, limit, added_left, resets_at, applies_from} counts this calendar month's quote and prices calls (UTC, all keys, swap calls never) against the plan's number: past it quotes run at 10 a second until resets_at, on the free plan they stop, and new swap calls with them, for each needs a quote; limit null is no number, added_left the added quotes left, used after the number and kept from month to month, applies_from the day a number begins, null once it holds. unknown lists the hours not counted yet; a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s; with group=key each call reads afresh",
     "description": "Request: none; the same ?from=, ?to=, ?key_id= and ?group=key as GET /v1/usage.",
     "security": [
      {
@@ -5155,7 +5231,7 @@
     "x-scope": "usage:read",
     "responses": {
      "200": {
-      "description": "{hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, failed_by, refused_by, credits_charged, resp_bytes, p50_ms, p99_ms}], peak, plan}: one line per kind of quote, swap, prices and health call; upstream cquote_usd is a quote in USD, swap_gasless a gasless swap, cq1 the old GET quote path, prices_stream the price stream (prices: opens; wsStreamBytes: bytes sent, credits also in WebSocket usage), \"\" a call stopped before a route. failed is answered but not ok, refused stopped at the door, never both; refusals are counted on a method's \"\" line (refused null elsewhere), refused_by by reason ({\"rate\": 3}). failed_by counts failed calls by reason ({\"lamports_short\": 19}): the code or why error.data gave (where why is pair_unknown and direct_why is below_floor or dust_probe, that direct_why), a word for the error code when it gave none, temporary for any 5xx answer (retry). Calls from before reasons were kept have none, so it can sum to less than failed. With group=key there is one line per day, service key and kind of call, with utc_day and key_id (null: a key rotated or deleted since). p50_ms, p99_ms: ms over answered calls, else null. quote, swap and prices share the plan's rate: peak {rps, at, tried_rps, by_method} is the account's busiest second or null; plan {name, rps}. unknown lists the hours not counted yet; a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s; with group=key each call reads afresh",
+      "description": "{hours_span, hours_known, unknown: [{from, to}], lines: [{method, upstream, calls, failed, refused, failed_by, refused_by, credits_charged, resp_bytes, p50_ms, p99_ms}], peak, plan, month}: one line per kind of quote, swap, prices and health call; upstream cquote_usd is a quote in USD, swap_gasless a gasless swap, cq1 the old GET quote path, prices_stream the price stream (prices: opens; wsStreamBytes: bytes sent, credits also in WebSocket usage), \"\" a call stopped before a route. failed is answered but not ok, refused stopped at the door, never both; refusals are counted on a method's \"\" line (refused null elsewhere), refused_by by reason ({\"rate\": 3}). failed_by counts failed calls by reason ({\"lamports_short\": 19}): the code or why error.data gave (where why is pair_unknown and direct_why is below_floor or dust_probe, that direct_why), a word for the error code when it gave none, temporary for any 5xx answer (retry). Calls from before reasons were kept have none, so it can sum to less than failed. With group=key there is one line per day, service key and kind of call, with utc_day and key_id (null: a key rotated or deleted since). p50_ms, p99_ms: ms over answered calls, else null. quote, swap and prices share the plan's rate: peak {rps, at, tried_rps, by_method} is the account's busiest second or null; plan {name, rps}. month {used, limit, added_left, resets_at, applies_from} counts this calendar month's quote and prices calls (UTC, all keys, swap calls never) against the plan's number: past it quotes run at 10 a second until resets_at, on the free plan they stop, and new swap calls with them, for each needs a quote; limit null is no number, added_left the added quotes left, used after the number and kept from month to month, applies_from the day a number begins, null once it holds. unknown lists the hours not counted yet; a number is never 0 for not known. A key_id that is not yours is 404. Answers are kept 60 s; with group=key each call reads afresh",
       "headers": {
        "x-request-id": {
         "$ref": "#/components/headers/RequestId"
@@ -5198,6 +5274,13 @@
          "plan": {
           "name": "free",
           "rps": 10
+         },
+         "month": {
+          "used": 41,
+          "limit": 1300000,
+          "added_left": 0,
+          "resets_at": "2027-02-01T00:00:00Z",
+          "applies_from": null
          }
         }
        }
@@ -5548,7 +5631,7 @@
     "tags": [
      "Billing"
     ],
-    "summary": "your payments, newest first, 1,000 at most: id, amount_minor, currency, status, method, tier or module and plan, months, credits (true for a credits block, which has no months), credits_granted, reference, paid_at",
+    "summary": "your payments, newest first, 1,000 at most: id, amount_minor, currency, status, method, tier or module and plan, months, credits (true for a credits block, which has no months), quotes (the quotes a quotes block added, no months either), credits_granted, reference, paid_at",
     "description": "Request: none.",
     "security": [
      {
@@ -5561,7 +5644,7 @@
     "x-scope": "account:read",
     "responses": {
      "200": {
-      "description": "your payments, newest first, 1,000 at most: id, amount_minor, currency, status, method, tier or module and plan, months, credits (true for a credits block, which has no months), credits_granted, reference, paid_at",
+      "description": "your payments, newest first, 1,000 at most: id, amount_minor, currency, status, method, tier or module and plan, months, credits (true for a credits block, which has no months), quotes (the quotes a quotes block added, no months either), credits_granted, reference, paid_at",
       "headers": {
        "x-request-id": {
         "$ref": "#/components/headers/RequestId"
@@ -6612,7 +6695,7 @@
      "Sign-in"
     ],
     "summary": "{nonce_token, message} for \"challenge\"; {session_token, account} for \"verify\"",
-    "description": "Request: {step, wallet}: step \"challenge\" answers a message to sign; step \"verify\" takes nonce_token and signature (and pow on a first sign-in).",
+    "description": "Request: {step, wallet}: step \"challenge\" answers a message to sign; step \"verify\" takes nonce_token and signature (and pow on a first sign-in). The first sign-in of a wallet creates the account and its first API key.",
     "security": [],
     "x-scope": null,
     "responses": {
@@ -7006,8 +7089,8 @@
     "tags": [
      "Billing"
     ],
-    "summary": "{url, session_id, amount_minor, currency, recurring, term or credits}: the card checkout page to open",
-    "description": "Request: {tier} for a plan, {module, plan} for a module plan, or {credits: tier, blocks} for credits on your running plan (1, 2 or 5 times its monthly credits at as many times its price, the plan and its term unchanged); recurring for a card subscription.",
+    "summary": "{url, session_id, amount_minor, currency, recurring, term, credits or quotes}: the card checkout page to open",
+    "description": "Request: {tier} for a plan, {module, plan} for a module plan, or {credits: tier, blocks} for credits on your running plan (1, 2 or 5 times its monthly credits at as many times its price, the plan and its term unchanged), or {quotes: plan, blocks} for quotes on your running paid quote plan, the same way; recurring for a card subscription.",
     "security": [
      {
       "session": []
@@ -7016,7 +7099,7 @@
     "x-scope": null,
     "responses": {
      "200": {
-      "description": "{url, session_id, amount_minor, currency, recurring, term or credits}: the card checkout page to open",
+      "description": "{url, session_id, amount_minor, currency, recurring, term, credits or quotes}: the card checkout page to open",
       "headers": {
        "x-request-id": {
         "$ref": "#/components/headers/RequestId"
