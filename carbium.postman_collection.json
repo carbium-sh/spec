@@ -3159,6 +3159,25 @@
        }
       },
       {
+       "name": "GET /v1/partners",
+       "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+         "raw": "{{accountUrl}}/v1/partners",
+         "host": [
+          "{{accountUrl}}"
+         ],
+         "path": [
+          "v1",
+          "partners"
+         ],
+         "variable": []
+        },
+        "description": "Request: none. Answers: {version, common, kinds}: the questions of a partnership request, common for everybody and each kind's own fields; a field with when is asked only while that field has one of those answers."
+       }
+      },
+      {
        "name": "GET /v1/plans",
        "request": {
         "method": "GET",
@@ -3877,6 +3896,39 @@
          ]
         },
         "description": "Request: none. Answers: {api_key_id, revoked}; a repeat answers the same. Needs a dashboard session: an account API key is refused."
+       }
+      },
+      {
+       "name": "POST /v1/partners",
+       "request": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
+        "url": {
+         "raw": "{{accountUrl}}/v1/partners",
+         "host": [
+          "{{accountUrl}}"
+         ],
+         "path": [
+          "v1",
+          "partners"
+         ],
+         "variable": []
+        },
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"id\": \"3f2a91bc-5d0e-4c1b-9a77-0c2f6f1f5a10\",\n  \"kind\": \"other\",\n  \"name\": \"Ada Example\",\n  \"email\": \"ada@example.com\",\n  \"company\": \"Example Tools\",\n  \"website\": \"https://example.com\",\n  \"message\": \"What we would like to do together, in our own words.\",\n  \"details\": {\n    \"subject\": \"An idea\"\n  },\n  \"source\": \"my-tool\",\n  \"pow\": {\n    \"challenge\": \"<challenge>\",\n    \"nonce\": 123456\n  }\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
+        },
+        "description": "Request: {id, kind, name, email, company, website, handle, message, details, source, pow}: kind (an id from GET /v1/partners) and the common answers beside each other, the kind's own under details (a choice's id, a list of ids or addresses, else a text); id is your own UUID; pow from GET /v1/signup/challenge, left out with an account API key or a session. Safe to repeat with the same id: it is stored once. An answer changed under an id already stored is not kept: give it a new id. Answers: 202 {id, reference, kind}: the request is stored and we answer by email. A 400 names the field and the reason; 429 after 5 requests a day per address or per account, and after 20 wrong proofs of work in 10 minutes."
        }
       },
       {
