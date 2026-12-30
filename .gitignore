@@ -3,6 +3,7 @@
 !/.gitignore
 !/.github/
 !/hooks/
+!/proto/
 !/scripts/
 !/test/
 !/LICENSE
@@ -13,6 +14,7 @@
 !/examples.json
 !/openrpc.json
 !/asyncapi.json
+!/quotes-cases.json
 !/openapi.json
 !/carbium.postman_collection.json
 
