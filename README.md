@@ -12,7 +12,7 @@ Get a free key at [carbium.sh](https://carbium.sh). [API docs](https://carbium.s
 | [examples.json](examples.json) | One example params value per method, and one example frame per subscription. A value in angle brackets is a placeholder to replace. |
 | [carbium.postman_collection.json](carbium.postman_collection.json) | A Postman collection: one request per RPC, DAS and quote method, and one per account API call. |
 | [openapi.json](openapi.json) | A copy of the account API description served at [carbium.sh/openapi.json](https://carbium.sh/openapi.json), which the collection is built from. |
-| [quotes.proto](proto/carbium/quotes/v1/quotes.proto) | The gRPC contract of quote, swap, prices and health at `services.carbium.sh:2053`, a copy of the file served at [carbium.sh](https://carbium.sh/proto/carbium/quotes/v1/quotes.proto). |
+| [quotes.proto](proto/carbium/quotes/v1/quotes.proto) | The gRPC contract of quote, swap, prices and health at `services.carbium.sh` (ports 443 and 2053), a copy of the file served at [carbium.sh](https://carbium.sh/proto/carbium/quotes/v1/quotes.proto). |
 | [quotes-cases.json](quotes-cases.json) | Test cases for a client that speaks both: a JSON-RPC call as its gRPC message, a gRPC answer or refusal as its JSON-RPC one. |
 
 ## Use it
