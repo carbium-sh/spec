@@ -2869,7 +2869,7 @@
          ],
          "variable": []
         },
-        "description": "Request: none. Answers: [{key_id, rps_current, class_rps}]: calls a second over the last 20 s for each live key, in all and per method class."
+        "description": "Request: none. Answers: [{key_id, rps_current, class_rps}]: calls a second over 20 s, up to 6 s ago, for each live key, in all and per method class."
        }
       },
       {
@@ -3708,6 +3708,39 @@
        }
       },
       {
+       "name": "PATCH /v1/account",
+       "request": {
+        "method": "PATCH",
+        "header": [
+         {
+          "key": "content-type",
+          "value": "application/json"
+         }
+        ],
+        "url": {
+         "raw": "{{accountUrl}}/v1/account",
+         "host": [
+          "{{accountUrl}}"
+         ],
+         "path": [
+          "v1",
+          "account"
+         ],
+         "variable": []
+        },
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"lang\": \"es\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
+        },
+        "description": "Request: {lang}: en, es, ja, pt, ko, zh, id, de, fr or it. Answers: {lang}: the language of the account's emails and dashboard. Needs a dashboard session: an account API key is refused."
+       }
+      },
+      {
        "name": "DELETE /v1/account",
        "request": {
         "method": "DELETE",
@@ -3928,7 +3961,7 @@
           }
          }
         },
-        "description": "Request: {id, kind, name, email, company, website, handle, message, details, source, pow}: kind (an id from GET /v1/partners) and the common answers beside each other, the kind's own under details (a choice's id, a list of ids or addresses, else a text); id is your own UUID; pow from GET /v1/signup/challenge, left out with an account API key or a session. Safe to repeat with the same id: it is stored once. An answer changed under an id already stored is not kept: give it a new id. Answers: 202 {id, reference, kind}: the request is stored and we answer by email. A 400 names the field and the reason; 429 after 5 requests a day per address or per account, and after 20 wrong proofs of work in 10 minutes."
+        "description": "Request: {id, kind, name, email, company, website, handle, sponsor, sponsor_plan, sponsor_months, sponsor_use, message, details, source, pow}: kind (an id from GET /v1/partners) and the common answers beside each other, the kind's own under details (a choice's id, a list of ids or addresses, else a text; products is what you are interested in, a list any kind takes); id is your own UUID; pow from GET /v1/signup/challenge, left out with an account API key or a session. Safe to repeat with the same id: it is stored once. An answer changed under an id already stored is not kept: give it a new id. Answers: 202 {id, reference, kind}: the request is stored and we answer by email. A 400 names the field and the reason; 429 after 5 requests a day per address or per account, and after 20 wrong proofs of work in 10 minutes."
        }
       },
       {
